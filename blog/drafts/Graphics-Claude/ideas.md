@@ -101,6 +101,68 @@ Arc of the day, roughly in order. Each step is a candidate vignette for the post
     commit on top and pushed. It was harmless this time, but it's exactly the "several crews, no
     coordination" sign from *tired-horses*, happening while I was writing about it.
 
+### The rest of the day: from "working" to submitted to CRAN
+
+13. **"The one for the mean is totally wrong."** The README's mean figure showed big curved arcs
+    instead of springs. Claude's first theory was the spring *shape*, and it prepared a 3-way
+    comparison. I had to stop it: "No — the original idea was to have just horizontal springs."
+    Only then did it look at the actual image file and find the real cause. I had knitted the
+    README in RStudio, which used my *installed* copy of the package, still the old 0.1.0, and
+    Claude had committed those figures without looking at them. Two lessons: look at the actual
+    artifact before theorizing, and "which version of the code made this picture?" is a real
+    question when an AI and a human are both rendering.
+    - The shape problem was real too, once separated out. The coil look changed style with length
+      (rings → loops → arcs → waves), so springs stretched by the same amount looked different. I
+      chose **zigzag** (the textbook spring) as the default from a side-by-side comparison, with
+      `shape = "wave"` and `"coil"` as options. My question, "I'm not sure whether this requires
+      an API change", got a straight answer: yes, a small *additive* one.
+
+14. **"Stiffer springs have fewer coils."** The weighted least squares example was bad: the
+    heavily weighted points have small residuals by design, so their springs were short, thick
+    *blocks*. Weight showed only as line thickness, exactly where you can't see it. Claude found a
+    fix in the physics: a real spring's stiffness is inversely proportional to its number of coils,
+    so `weight` should *divide* the coil count, not just thicken the line. It previewed this
+    without changing the package (by mapping `coils = after_stat(6 / weight)`) and laid out the
+    two options. I chose the API change.
+    - **Point for the post:** the best visual fix came from asking what a real stiff spring *looks
+      like*. The physics analogy that motivates the package also kept supplying design answers
+      (Hooke's law → a fixed number of coils; stiffness → fewer coils).
+
+15. **A hex logo, and a font that says "springy".** Three variants drawn with ggsprings itself
+    (regression, centroid, a single spring), shown on light and dark backgrounds because of the
+    dark-mode trouble with other logos. I picked the regression one and asked whether a bold serif
+    font could capture "springiness". Claude rendered five fonts side by side, and picked **Cooper
+    Black** (soft, round, bouncy serifs). It also caught that two of the fonts had silently fallen
+    back to plain sans. The logo is a ggplot, so it's reproducible from a script.
+
+16. **"Unused" isn't "disposable".** While tidying for CRAN, Claude moved five images that nothing
+    referenced out of `man/figures`. I'd kept them on purpose, as candidates for vignettes, and
+    asked for them back. It restored them and saved a memory: ask before moving or deleting the
+    user's own assets; only generated output is fair game. A small example of the AI's notion of
+    "clean" not being mine.
+
+17. **Shorthand gets filled in.** I'd written the README's "how this developed" paragraph myself,
+    ending with a note to myself: "[MF: mention animations here; also point to the Inspirations
+    section…]". That's how I often write. I asked Claude to fill it in. It did, without changing
+    my own wording, and added the animation right after the paragraph.
+
+18. **Outward steps, each with an explicit OK.** Posting a 0.5.0 update on the ggplot2-extenders
+    thread (#83) from my account: Claude drafted it, checked that the embedded GIF's URL actually
+    worked, and posted only after "post it". Adding ggsprings to my R-universe registry, likewise.
+
+19. **The checks, and patience.** `R CMD check --as-cran`, GitHub Actions on five platforms,
+    win-builder release and devel, then R-universe on Linux, Windows, macOS and WebAssembly: all
+    clean except the expected "New submission" note. Claude's background check on R-universe gave
+    up after an hour and reported "not built". Instead of stopping there, it looked at the
+    R-universe mirror repo and found the build had just started. A failed check isn't the same
+    as a failed build.
+
+20. **Submitted, the same day.** I started the morning asking for a survey of a package I'd left
+    alone since April 2025, plus a reminder of a faceting bug I never fixed. By evening, version
+    0.5.0 was submitted to CRAN, with a pkgdown site, a logo, two animations, 58 tests, and a
+    README I'd partly written myself. I decided not to wait for comments on #83 before
+    submitting; suggestions can go into the next version.
+
 ## Themes to develop
 
 - **Rabbit holes: depth-first or breadth-first?** This session is a good example of going down a
@@ -177,7 +239,12 @@ House style: an emoji on each `##` heading (see SKILL.md). The voice should be c
 
 - Repo: <https://github.com/friendly/ggsprings>, site: <https://friendly.github.io/ggsprings/>
 - Commits from 2026-11-28: `45ebc4c` (redesign + site), `4f19b93` (waves, README), `b7bd95c`
-  (gapminder), `f8cd65c` (regression animation), `63d1240` (PCA animation)
+  (gapminder), `f8cd65c` (regression animation), `63d1240` (PCA animation), `fb0c8ba` (shape
+  argument, zigzag default), `6435711` (hex logo, CRAN prep), `df1c4e1` (stiffer springs have
+  fewer coils), `d87ca42` (submitted to CRAN)
+- Discussion #83 update: <https://github.com/ggplot2-extenders/ggplot-extension-club/discussions/83#discussioncomment-19984309>
+- R-universe: <https://friendly.r-universe.dev/ggsprings>
+- Logo source: `ggsprings/dev/hex-logo.R` (drafts `dev/logo-[ABC].png`)
 - `ggsprings/issues/TASKS.md`: survey + progress log (a record of the day)
 - `ggsprings/man/figures/least-squares-springs.gif`, `pca-springs.gif`; `examples/animate-regression.R`, `animate-pca.R`
 - ggplot2 extenders discussion #83:
