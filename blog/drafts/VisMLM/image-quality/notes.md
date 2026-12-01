@@ -108,7 +108,7 @@ Gavin's `cmyk-contact-sheet.R` gives one row per image, three tiles:
 
 Each row is labelled with mean ΔE, 95th percentile ΔE, % of pixels with ΔE > 10, and mean chroma loss, and the rows are **sorted by mean shift, biggest first**. So the review is: look at the first page carefully, skim the rest. The scores also go to a CSV.
 
-![Page 2 of the contact sheet](images/contact-sheet-sample.png)
+![Page 2 of the contact sheet](figures/contact-sheet-sample.png)
 
 Why it's ingenious:
 
