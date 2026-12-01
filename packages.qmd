@@ -28,7 +28,7 @@ library(hexsession)
 # so hexsession can't auto-discover a logo for it (prompts interactively). [FIXED]
 pkgs <- c("heplots", "candisc", "mvinfluence", "genridge", "VisCollin",
           "matlib", "gellipsoid", "twoway", "ggbiplot", "vcdExtra", "nestedLogit",
-          "HistData", "Guerry", "Lahman", "WordPools")
+          "HistData", "Guerry", "Lahman", "WordPools", "milestoneR", "ggsprings")
 
 # Some packages ship multiple logo-like images (e.g. logo.png + logo-old.png),
 # which makes hexsession's auto-picker prompt interactively. Resolve those
@@ -227,7 +227,7 @@ card(
   text = "Carries out analyses of two-way tables with one observation per cell, together with graphical displays for an additive fit and a diagnostic plot for removable 'non-additivity'.",
   github_url = "https://github.com/friendly/twoway",
   doc_url = "https://friendly.github.io/twoway",
-  logo_url = "https://raw.githubusercontent.com/friendly/twoway/master/logo.png"
+  logo_url = "https://raw.githubusercontent.com/friendly/twoway/master/man/figures/logo.png"
 )
 ```
 
@@ -309,11 +309,46 @@ card(
 )
 
 card(
+  title = "milestoneR",
+  text = "Provides access to the database of the Milestones Project, a collection of nearly 300 important events in the history of thematic cartography, statistical graphics and data visualization. Functions search the milestones by text, keyword or author, and print them as text, HTML, Markdown or BibTeX.",
+  github_url = "https://github.com/friendly/milestoneR",
+  doc_url = "https://friendly.github.io/milestoneR/",
+  logo_url = "https://raw.githubusercontent.com/friendly/milestoneR/master/man/figures/logo.png"
+)
+```
+
+:::
+
+## Graphics {#graphics}
+
+::: {.grid}
+
+```{r}
+#| echo: false
+#| results: asis
+
+card(
+  title = "ggsprings",
+  text = "Implements an extension of 'ggplot2' that draws springs instead of straight lines between pairs of points. It illustrates least squares problems by their physical analog: each observation is attached by a spring to a fitted point or line, and the stretch of each spring shows the size of its residual.",
+  github_url = "https://github.com/friendly/ggsprings",
+  doc_url = "https://friendly.github.io/ggsprings/",
+  logo_url = "https://raw.githubusercontent.com/friendly/ggsprings/master/man/figures/logo.png"
+)
+
+card(
   title = "ggCheysson",
   text = "Implements stylistic elements (fonts, hachure patterns, color palettes) used by 'Emile Cheysson' in the 'Albums de Statistique Graphique', sometimes called the pinnacle of the Golden Age of Statistical Graphics.",
   github_url = "https://github.com/friendly/ggCheysson",
   doc_url = "https://friendly.github.io/ggCheysson/",
   logo_url = "https://raw.githubusercontent.com/friendly/ggCheysson/master/man/figures/logo.png"
+)
+
+card(
+  title = "colorize",
+  text = "Simple functions for printing text in color in Markdown or Quarto documents, rendered as HTML or LaTeX. Useful when writing about colors in graphs or tables, so that a color's name, like \"red\" or \"blue\", is printed in that color.",
+  github_url = "https://github.com/friendly/colorize",
+  doc_url = "https://friendly.github.io/colorize/",
+  logo_url = "https://raw.githubusercontent.com/friendly/colorize/master/man/figures/logo.png"
 )
 ```
 
