@@ -27,7 +27,7 @@ library(hexsession)
 # "twoway" omitted: its installed package has no man/figures/logo.png,
 # so hexsession can't auto-discover a logo for it (prompts interactively). [FIXED]
 pkgs <- c("heplots", "candisc", "mvinfluence", "genridge", "VisCollin",
-          "matlib", "gellipsoid", "twoway", "ggbiplot", "vcdExtra", "nestedLogit",
+          "matlib", "gellipsoid", "twoway", "ggbiplot", "vcdExtra", "nestedLogit", "ggmosaic2", "ggfourfold",
           "HistData", "Guerry", "Lahman", "WordPools", "milestoneR", "ggsprings")
 
 # Some packages ship multiple logo-like images (e.g. logo.png + logo-old.png),
@@ -255,6 +255,22 @@ card(
   github_url = "https://github.com/friendly/nestedLogit",
   doc_url = "https://friendly.github.io/nestedLogit/",
   logo_url = "https://raw.githubusercontent.com/friendly/nestedLogit/master/man/figures/logo.png"
+)
+
+card(
+  title = "ggmosaic2",
+  text = "Mosaic plots in the 'ggplot2' framework, provided in a single layer, `geom_mosaic()`. It extends the now-defunct 'ggmosaic' package by allowing fitted loglinear models, to show patterns of association among the variables in frequency tables.",
+  github_url = "https://github.com/friendly/ggmosaic2",
+  doc_url = "https://friendly.github.io/ggmosaic2/",
+  logo_url = "https://raw.githubusercontent.com/friendly/ggmosaic2/master/man/figures/logo.png"
+)
+
+card(
+  title = "ggfourfold",
+  text = "By Gavin Klorfine. Draws fourfold displays of 2 x 2 (x k) tables as a 'ggplot2' layer. Cell frequencies are shown as quarter-circles of proportional area, with confidence rings for the odds ratio and shading for the direction and strength of association; stratified tables use faceting.",
+  github_url = "https://github.com/gklorfine/ggfourfold",
+  doc_url = "https://gavinklorfine.com/ggfourfold/",
+  logo_url = "https://raw.githubusercontent.com/gklorfine/ggfourfold/main/man/figures/logo.png"
 )
 ```
 
