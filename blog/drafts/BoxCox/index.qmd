@@ -67,16 +67,22 @@ vector, a variance becomes a covariance matrix, an interval becomes an ellipse. 
 > scalar, and then find a way to see it. Most often, as it turns out, that way is an ellipse.
 :::
 
-I ran into the same tensions again soon after. A re-reading of @RencherChristensen:2012 on
-transformations of multivariate data [@AndrewsGnanadesikanWarner:71] suggested a new graphical
-method for choosing Box-Cox powers [@BoxCox:64] for the responses in an mlm. It turned out to
-have a bonus: a transformation chosen for multivariate normality can also please Box's
-$\mathcal{M}$ [@Box:1949], the test of equal covariance matrices that MANOVA relies on.
+I ran into the same tensions again soon after. From a re-reading of @RencherChristensen:2012 on
+transformations of multivariate data: @AndrewsGnanadesikanWarner:71 suggested a new graphical
+method for choosing Box-Cox powers [@BoxCox:64] for the responses in an mlm. So, how could I
+exploit this, within the framework of my R packages, to give Box and Cox something
+to chat about when they rode into Multivariate Town?
+
+This turned out to
+have an unexpected bonus: a transformation chosen for multivariate normality can also please Box's
+$\mathcal{M}$ [@Box:1949], the test of **equal covariance matrices** that MANOVA relies on.
 
 This post follows that work: what the univariate tools give you, what they miss, and the
-design decisions behind three new functions in heplots (version 1.8.7): `bcProfile()`, to see
-the likelihood for one or two powers; `bcRefit()`, to refit the model with the chosen powers;
-and `bcBoxM()`, to choose powers that make the covariance matrices alike. They are all
+design decisions behind three new functions in heplots (version 1.8.7): 
+
+* `bcProfile()`, to see the likelihood for one or two powers; 
+* `bcRefit()`, to refit the model with the chosen powers;
+* `bcBoxM()`, to choose powers that make the covariance matrices alike. They are all
 documented on one help page, `?bcProfile`.
 
 ## One response at a time {.dropcap}
@@ -329,7 +335,12 @@ par(op)
 
 Box-Cox targets normality. But for MANOVA, equality of the group covariance matrices often matters
 more [@Friendly:07:manova], and the Dystrophy groups are far from equal. The transformation chosen
-for normality also fixes this:
+for normality also fixes this in my examples.[^normality-eqcov]
+
+[^normality-eqcov]: I have no idea whether this is true in general, that transformations
+toward normality _necessarily_ also improve homogeneity of variance in a multivariate context.
+But in the context of Tukey's ideas about EDA [@Tukey:77], transformations along what he called the "ladder of powers", that cured problems of skewed distributions, also solved problems of
+non-constant variance and linearity.
 
 ```{r boxm-dmd}
 dmd.M0 <- boxM(model.response(model.frame(dmd.mod)), Dystrophy$group)
@@ -637,7 +648,7 @@ in development) before this post was finished.
 
 ## What I learned {.dropcap}
 
-**The thesis held a second time, on a problem I didn't choose for it.** I didn't pick Box-Cox to
+**The thesis held a second time, on a problem I didn't choose.** I didn't pick Box-Cox to
 illustrate the [extending-lm post](https://friendly.github.io/blog/posts/2026-11-extending-lm/); it came from re-reading Rencher & Christensen. Yet every row of
 @tbl-dimension appeared on its own: the power became a vector, the interval became a region, the
 test of "no transformation" moved to $q$ degrees of freedom, and once again the way to see it was
