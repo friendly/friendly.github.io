@@ -1,0 +1,278 @@
+---
+title: "Springs, Strings and Gas"
+subtitle: "Physical models for statistical ideas"
+description: "A statistical estimate is where a physical system comes to rest. Springs give least squares, strings give least absolute deviations, and a gas under pressure gives maximum likelihood for counts. Two R packages, ggsprings and ggmosaic2, let you draw these systems and watch them settle."
+author: "Michael Friendly"
+date: last-modified
+draft: true
+categories: [graphics, R packages, ggsprings, ggmosaic2, teaching, categorical data]
+format:
+  html:
+    # Drafts render outside the site project, so name the site theme and CSS here
+    # (same relative path from blog/drafts/X and blog/posts/X)
+    theme:
+      light: cosmo
+      dark: darkly
+    css: ../../../styles.css
+    toc: true
+    code-fold: false
+execute:
+  # Skeleton: the code below only sketches what each section might show.
+  # Turn evaluation on section by section as the post is written.
+  eval: false
+  warning: false
+  message: false
+---
+
+<!-- FRAMING SKETCH, 2026-12-06. Source notes: notes.md in this folder. The GIFs are linked from
+     the package websites for now; copy them into figures/ before publishing. -->
+
+## Introduction {.dropcap}
+
+Some ideas in statistics are easiest to understand as algebra, some as geometry, and some as a
+graph. In [How Big Is My Matrix?](https://friendly.github.io/blog/posts/2026-11-How-big/) I
+went back and forth among those three. This post is about a fourth way, older than any of them
+as a way of _doing_ statistics: build a physical model and let it find the answer.
+
+Here is the idea at its simplest. To find the mean of some numbers, mark them on a rod, attach
+each one by a spring to a sliding ring, and let go. The ring comes to rest where the springs'
+pulls balance, and that is the mean. Replace the ring with a pivoting bar, and the bar settles
+on the least squares regression line. Nobody solves the normal equations. The springs do it.
+
+I've been playing with this lately, first in a small package,
+[ggsprings](https://friendly.github.io/ggsprings/), meant only to draw springs in `ggplot2`.
+As often happens, one thing led to another:
+
+- once you can draw springs, you want to draw them _stretched_, with the stretch showing;
+- once you can draw them, you want to watch them _move_, and settle;
+- once least squares works, you ask about other criteria. For least absolute deviations,
+  the answer is to **use strings, not springs!**
+
+And then there's categorical data, which has no distances to put springs on, only counts in the
+cells of a table. Thirty years ago [@Friendly:95] I proposed a different physical model for
+those: observations as molecules of a gas, packed into chambers whose sizes come from a model.
+That idea finally has a working implementation, in [ggmosaic2](https://friendly.github.io/ggmosaic2/).
+
+Two mottoes sum up the two halves:
+
+> _Just connect your observations to what you want to estimate with springs, and bingo!, let the
+> springs give the answer._
+
+> _Just sort your observations into containers of size proportional to those in your model. Let
+> pressure and energy do their work. Bingo! You get the answer._
+
+The idea connecting them is one sentence: **a statistical estimate is where a physical system
+comes to rest.** The fitting criterion is the system's potential energy, the estimating
+equations say its forces balance, and an algorithm is the system moving toward rest.
+
+<!-- TODO: banner image? A spring, a string with a hanging weight, and a gas cylinder with a
+     piston, side by side. -->
+
+## Just connect them with springs
+
+<!-- Notes:
+- Hooke's law: force proportional to stretch; energy = (1/2) k e^2. Sum of energies = residual
+  sum of squares, so minimum energy = least squares.
+- Three examples, increasing: the mean (a ring on a rod), the centroid (a point in 2D),
+  regression (a bar that can slide and turn: force AND torque balance = the two normal equations).
+- Figure: ggsprings potential-energy diagram (vignettes/potential-diagram.R).
+-->
+
+```{r springs-mean}
+library(ggplot2)
+library(ggsprings)
+
+set.seed(1234)
+N <- 10
+df <- data.frame(x = runif(N, 1, 10), y = 1:N)
+xbar <- mean(df$x)
+
+ggplot(df, aes(x, y)) +
+  geom_vline(xintercept = xbar, linewidth = 2) +
+  geom_spring(aes(xend = xbar, yend = y), colour = "blue", diameter = 4) +
+  geom_point(size = 4, colour = "red") +
+  labs(x = "Value (x)", y = "Observation")
+```
+
+```{r springs-regression}
+ggplot(mtcars, aes(wt, mpg)) +
+  geom_smooth(method = lm, formula = y ~ x, se = FALSE) +
+  geom_residual_springs(method = lm, formula = y ~ x) +
+  geom_point(size = 2)
+```
+
+## Springs in the grammar of graphics
+
+<!-- Notes (keep this short in the blog; it's the main implementation section in a JDSSV article):
+- What was hard: a spring is a path, not a segment; it has to be computed in the right
+  coordinate space so the coils don't distort with the aspect ratio.
+- stat/geom design: geom_spring() (like geom_segment), geom_residual_springs() (computes the fit).
+- Spring properties as aesthetics: stretch (colour: red stretched, blue compressed, grey at rest),
+  stiffness (linewidth or coil diameter), number of coils.
+- Groups and facets work as usual: separate fits by group (mtcars by cyl).
+- Credits: ggplot2-extenders discussion #83 (teunbrand, EvaMaeRey, corybrunson).
+- Aside, maybe a footnote: "Drawing Springs" article, how to draw a coil.
+-->
+
+```{r springs-groups}
+ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
+  geom_smooth(method = lm, formula = y ~ x, se = FALSE) +
+  geom_residual_springs(method = lm, formula = y ~ x) +
+  geom_point(size = 2) +
+  labs(colour = "Cylinders")
+```
+
+## Watching it settle
+
+The first time I saw the regression bar swing, overshoot and settle, I understood leverage better
+than from any formula: the points far out in $x$ have long lever arms.
+
+![Least squares by springs, animated. From the ggsprings "Least Squares By Springs" vignette.](https://friendly.github.io/ggsprings/articles/figures/least-squares-springs.gif){width="70%" fig-align="center"}
+
+<!-- Notes:
+- How the animations are made: simulate the physics (forces -> acceleration, with damping),
+  frames to gganimate. See "Animating Springs".
+- Important distinction: these animations are a *physical simulation* that ends at the same
+  answer as lm(), by another route. Contrast with IPF below, which *is* the statistical algorithm.
+- Tie to "How Big": the rod's equilibrium is a balance, and the energy at rest is the RSS.
+-->
+
+## More springs: other problems, same picture
+
+<!-- Notes: one short paragraph + one figure each, or a gallery. From "Beyond Simple Regression"
+     and "Springs to Try".
+- Weighted least squares: weights are stiffness.
+- PCA: springs perpendicular to the bar instead of vertical; the bar pivots about the centroid
+  and settles on PC1. Regression vs PCA in one picture. (pca-springs.gif)
+- Ridge / shrinkage: one more spring, pulling the estimate toward a prior value.
+- Smoothing: a chain of springs, or a flexible strip.
+-->
+
+![Principal components by springs: the bar pivots about the centroid, pulled by springs perpendicular to it.](https://friendly.github.io/ggsprings/articles/figures/pca-springs.gif){width="60%" fig-align="center"}
+
+## A network of springs: multidimensional scaling
+
+<!-- Notes:
+- Give each pair of cities a spring whose rest length is their road distance (eurodist);
+  let the network settle, and a map appears.
+- simulate_network(net, k = 1, d0 = delta, q = 0): gradient descent with inertia.
+- The payoff: springs that stay stretched at rest flag distances that don't fit a 2D map
+  (bad data, or real non-Euclidean travel).
+- Network diagrams (force-directed layout) are the same machine with repulsion added.
+-->
+
+![Metric MDS by springs: European cities settle into a map. From the ggsprings MDS vignette.](https://friendly.github.io/ggsprings/articles/figures/mds-springs.gif){width="70%" fig-align="center"}
+
+## Use strings, not springs!
+
+<!-- Notes (from the LAD vignette, least-absolute-deviations.Rmd):
+- A string through a ring at each observation, running over a pulley to a hanging weight, pulls
+  with *constant* force, near or far. Constant pull -> minimize sum |e| -> the median, the LAD line.
+- Why LAD resists outliers in y: moving a far point farther doesn't change its pull.
+  Why it does NOT resist leverage: torque = force x lever arm.
+- Boscovich (1757) had LAD before Legendre had least squares.
+- IRLS: LAD as springs re-stiffened as 1/|e|. (Possible animation: the one gap left.)
+- Varignon's frame: strings through holes in a table, knotted -> spatial median, Weber problem,
+  Weiszfeld's algorithm.
+- Huber: a spring that gives way, with the string as its limit. Quantile regression: unequal
+  pulls up and down.
+-->
+
+```{r median-vs-mean}
+# Sketch: a rod held by strings settles at the median; springs would put it at the mean.
+y <- c(1, 3, 9)
+c(median = median(y), mean = mean(y))
+y[3] <- 13              # move the top point farther out
+c(median = median(y), mean = mean(y))
+```
+
+## The table at the centre
+
+<!-- The piece's organizing table (from notes.md). Maybe make it the post's one big figure
+     instead: icons for each connector. -->
+
+| Statistical idea | Physical analog | What it shows |
+|---|---|---|
+| Least squares, mean | Springs: pull grows with stretch | Normal equations = force and torque balance |
+| Weighted least squares | Stiffness | Weights as stiffness |
+| LAD, median | Strings to hanging weights: constant pull | Resists outliers in $y$, not leverage |
+| Huber | Springs that give way | A string is the limit |
+| PCA | Perpendicular springs | Regression vs PCA |
+| Ridge | One more spring, to a prior | Shrinkage |
+| Metric MDS | Spring network with rest lengths | Stretched springs flag bad data |
+| Spatial median | Varignon's frame | The Weber problem |
+| Loglinear models | Gas pressure | IPF; G² as energy |
+
+## Hey, what about counts?
+
+<!-- Notes (from the ggmosaic2 pressure-model vignette):
+- Categorical data: no distances, only a table of counts. Sall (1991), Friendly (1995, 1997).
+- Molecules of a gas in a chamber of height p: Boyle's law -> pressure ~ 1/p; we SEE pressure as
+  observation density (points per unit area).
+- Compressing from 1 to p takes energy -log p per molecule: energy = -log likelihood.
+- Stack the chambers with movable partitions: the partitions settle where pressures balance,
+  which is the ML estimate. Constrain them (a model) and the energy left is G²/2.
+- ggmosaic2: an expected-area mosaic filled with points; crowded cells hold more than the model
+  expects.
+-->
+
+```{r pressure-mosaic}
+library(ggmosaic2)
+hec <- as.data.frame(HairEyeColor)
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(expected = "independence", area = "expected",
+              alpha = 0.15, jitter = TRUE, seed = 1) +
+  theme_mosaic()
+```
+
+## Fitting as a physical process
+
+<!-- Notes:
+- IPF: each step releases one set of partitions and lets that margin balance; G² (the energy in
+  the partitions still forced) falls at every step [@Friendly:95, eq. 3].
+- Here the animation IS the statistical algorithm, one frame per IPF step, as loglin() runs it.
+  The contrast with the springs animations is worth a paragraph.
+- Hair x Eye x Sex, no-three-way model: G² 475 -> 21.8 -> 11.8 -> 7.6 in the first cycle,
+  converging to 6.76 on 9 df.
+-->
+
+```{r ipf-steps}
+steps <- ipf_steps(HairEyeColor, ~ (Hair + Eye + Sex)^2)
+steps
+ipf_trace(steps)
+```
+
+![Iterative proportional fitting for the Hair × Eye × Sex data, as the pressure model. From the ggmosaic2 pressure-model vignette.](https://friendly.github.io/ggmosaic2/articles/fig/ipf-hec.gif){width="70%" fig-align="center"}
+
+## None of this is new
+
+<!-- Notes: history, short. Links rather than detail.
+- Donkin (1844), Newcomb (1873): mechanical analogies for least squares.
+- The 1930s curve-fitting machines (Gaines).
+- Varignon (1687) and the Weber problem.
+- Farebrother (1987): springs vs strings, L2 vs L1. Farebrother (1988): mechanics and ML.
+  Farebrother (2002): Visualizing Statistical Models and Concepts.
+- Sall (1991), Friendly (1995): the gas model.
+- What's new here: the models are drawable in a standard graphics system, they animate, and
+  many problems fit one framework.
+-->
+
+## Where the analogy breaks
+
+<!-- Notes:
+- Local minima: a spring network can settle in the wrong place (MDS from a bad start).
+- A LAD line need not be unique; strings can balance over a whole range.
+- Non-metric MDS has no rest lengths to give the springs.
+- Negative weights, or a likelihood that isn't an energy?
+-->
+
+## What's next
+
+<!-- Notes: a JDSSV article (online, so animations work); an IRLS animation; teaching uses.
+     Ask readers for other statistical ideas with a physical model. -->
+
+## References {.unnumbered}
+
+<!-- TODO: references.bib, from graphics.bib (Farebrother:87, :88, :02), vita.bib
+     (Friendly:95:amstat), vcd.bib (Sall:91b, Friendly:97). Until then the @-citations
+     above won't resolve. -->

@@ -68,7 +68,12 @@ A question for the article: what does ggsprings add to Farebrother? Probably thr
 makes the models *drawable* in a standard graphics system. It *animates* them: the dynamics are
 the algorithm. And it works through *many* problems in one framework.
 
-## Thoughts on fleshing this out (Claude, 2026-12-03)
+## Thoughts on fleshing this out (Claude, 2026-12-03; revised 2026-12-06)
+
+Since the first version of these notes, both halves exist as software. The springs half
+is in ggsprings (0.5.0.9400). The gas-pressure half is in ggmosaic2 (0.6.0, release prep
+2026-12-06). Both packages animate their algorithms. So the article no longer waits on new
+code. What's left is writing it, and deciding how the two halves fit together.
 
 ### The unifying idea
 
@@ -99,7 +104,7 @@ Statistical idea, physical analog, and what it shows:
 | Smoothing | A chain of springs / a flexible strip | |
 | Metric MDS | A spring network with rest lengths | Stretched springs flag bad data (`eurodist`) |
 | Spatial median | Varignon's frame | The Weber problem |
-| Loglinear models, ML for counts | Gas pressure (Friendly, 1995) | IPF; area in mosaic displays |
+| Loglinear models, ML for counts | Gas pressure (Friendly, 1995): pressure = observation density, energy = −log likelihood | IPF releases one set of partitions at a time; G² is the energy left. Shown in ggmosaic2 as expected-area mosaics filled with points |
 
 ### Three claims the table supports
 
@@ -108,8 +113,17 @@ Statistical idea, physical analog, and what it shows:
 2. **Physics suggests algorithms.**
    - IRLS is springs re-stiffened as 1/|e|.
    - Weiszfeld's algorithm (the spatial median) works the same way.
-   - Iterative proportional fitting is pressure equalizing.
+   - Iterative proportional fitting is pressure equalizing. Each step releases one set of
+     partitions and lets that margin come to balance, and G² (the energy in the partitions
+     still held) falls at every step (Friendly, 1995, eq. 3; ggmosaic2 `ipf_steps()`).
    - `simulate_network()` is gradient descent with inertia.
+
+   The animations show two kinds of thing. ggmosaic2's IPF animation shows **the
+   statistical algorithm itself**: each frame is one IPF step, as `loglin()` runs it. The
+   ggsprings animations (regression, PCA, MDS) show **a physical simulation** that ends at
+   the same answer as the closed-form or numerical estimate, but by a different route. The
+   article should make that distinction. Both are "the system coming to rest", but only
+   IPF is an algorithm statisticians actually use.
 3. **Physics suggests extensions.** Change the connector (spring, string, a spring that gives way,
    unequal pulls) and you get a new estimator.
 
@@ -119,6 +133,7 @@ Statistical idea, physical analog, and what it shows:
   into ggplot2, then the vignettes grow in turn: smoothers, animation, networks, MDS, "use strings,
   not springs!". It ends with the realization that this is a general method, with a nod back to
   1995 and to Farebrother. Reusing the vignettes' figures and GIFs keeps it cheap.
+  
 - **JDSSV article:** physical models as a fourth way to understand a statistical idea, alongside
   the algebra, geometry and graphics of the "How Big Is My Matrix?" post. Possible outline:
   1. history: Donkin, Newcomb, Varignon, the 1930s machines, Farebrother, the gas model;
@@ -131,17 +146,46 @@ Statistical idea, physical analog, and what it shows:
      non-metric MDS;
   7. conclusion.
 
-### What's missing
+### Done since 2026-12-03
 
-- **A gas-pressure analog in R.** `geom_gas()` exists only as an idea in ggsprings
-  `issues/TASKS.md` (section D; `examples/mosaics.R`). The article needs at least one modern
-  figure, ideally animated, for the categorical half. This is the main new work.
-- **An animation of an algorithm**, e.g. IRLS converging to the LAD line, with the springs
-  re-stiffening. It would make claim 2 visible.
+- **The gas-pressure analog in R: ggmosaic2** (`C:\Dropbox\R\projects\ggmosaic2`).
+  It became part of ggmosaic2, not a `geom_gas()` in ggsprings. The vignette
+  ["Visualizing loglinear models: the pressure model"](https://friendly.github.io/ggmosaic2/articles/pressure-model.html)
+  (`vignettes/pressure-model.Rmd`) covers:
+  - the physical analog: Boyle's law, pressure as observation density, energy as
+    −log likelihood, with a modern redraw of Friendly (1995) Fig. 2;
+  - fitting as minimum energy, subject to constraints (movable partitions);
+  - one-way (equal probabilities), two-way (independence) and three-way tables;
+  - expected-area mosaics filled with points: `geom_mosaic(area = "expected", jitter = TRUE)`;
+  - IPF as a physical process: `ipf_steps()`, `ipf_plot()`, `ipf_panels()`, `ipf_trace()`
+    and `ipf_gif()`. The GIFs (`vignettes/fig/ipf-hec.gif`, `ipf-hec-independence.gif`) are
+    made by `dev/make-ipf-gif.R`;
+  - `mosaic_animate()`, which animates a mosaic over the levels of a variable.
+
+  The vignette's motto: "Just sort your observations into containers of size proportional
+  to those in your model. Let pressure and energy do their work." It goes with the ggsprings
+  motto "Just connect your observations to what you want to estimate with springs".
+  `geom_gas()` in ggsprings `issues/TASKS.md` (section D) can now be crossed off or point
+  to ggmosaic2.
+- **Animations of algorithms.** ggsprings has least squares
+  (`figures/least-squares-springs.gif`, from `examples/animate-regression.R`), PCA
+  (`pca-springs.gif`) and MDS (`mds-springs.gif`), with the method in the article "Animating
+  Springs". ggmosaic2 has IPF (above). That covers claim 2, with one gap: IRLS for LAD is
+  drawn only as a static figure (`irls-springs` in the LAD vignette, springs of stiffness
+  1/|e|). An IRLS animation is optional now, but it would give the springs half the same
+  "real algorithm" story that IPF gives the categorical half.
+
+### Still to do
+
 - Read Farebrother (1987, 2002) to see how far he went, and position ggsprings against him.
+  (The LAD vignette now cites Farebrother 1987.)
+- Pick the animations for the article and check that JDSSV can host GIFs or MP4s.
+- Optional: the IRLS animation, above.
 
 ### Decisions
 
-- Does the blog post include the categorical part, or save it for the article?
+- Does the blog post include the categorical part, or save it for the article? Now that
+  ggmosaic2 has it, it's ready for either. The two mottoes side by side would make a good
+  turning point in the post.
 - Is JDSSV's audience mainly teachers or researchers in visualization? That sets how much space
   the ggplot2 implementation section gets.
