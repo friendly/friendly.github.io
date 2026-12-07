@@ -375,7 +375,7 @@ window.Quarto = {
 <h2 class="dropcap anchored" data-anchor-id="introduction">Introduction</h2>
 <p>Some ideas in statistics are easiest to understand as algebra, some as geometry, and some as a graph. In <a href="https://friendly.github.io/blog/posts/2026-11-How-big/">How Big Is My Matrix?</a> I went back and forth among those three. This post is about a fourth way, older than any of them as a way of <em>doing</em> statistics: build a physical model and let it find the answer.</p>
 <p>Here is the idea at its simplest. To find the mean of some numbers, mark them on a rod, attach each one by a spring to a sliding ring, and let go. The ring comes to rest where the springs’ pulls balance, and that is the mean. Replace the ring with a pivoting bar, and the bar settles on the least squares regression line. Nobody solves the normal equations. <strong>The springs do the work</strong>.</p>
-<div id="fig-mean-springs" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels. Five red points at 2, 3, 5, 9 and 11 on a horizontal grey rod, each joined by a blue zigzag spring to a ring on a second rod below. In (a) the ring is held at 9 and a red arrow labelled net pull points left. In (b) the ring rests at 6, labelled mean = (2 + 3 + 5 + 9 + 11) / 5 = 6." data-fig-align="center">
+<div id="fig-mean-springs" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two panels. Five red points at 2, 3, 5, 9 and 11 on a horizontal grey rod, each joined by a blue zigzag spring to a ring on a second rod below. In (a) the ring is held at 9 and a red arrow labelled net pull points left. In (b) the ring rests at 6, labelled mean = (2 + 3 + 5 + 9 + 11) / 5 = 6.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-mean-springs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="figures/mean-springs.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Two panels. Five red points at 2, 3, 5, 9 and 11 on a horizontal grey rod, each joined by a blue zigzag spring to a ring on a second rod below. In (a) the ring is held at 9 and a red arrow labelled net pull points left. In (b) the ring rests at 6, labelled mean = (2 + 3 + 5 + 9 + 11) / 5 = 6.">
@@ -481,7 +481,7 @@ Figure&nbsp;3: The mean by springs. Ten observations, each joined by a spring to
 </div>
 </div>
 </div>
-<p>In two dimensions, attach each point by a spring to a free ring. It settles at the centroid, the mean of <span class="math inline">\(x\)</span> and the mean of <span class="math inline">\(y\)</span> at once.</p>
+<p>In two dimensions, attach each point by a spring to a free ring. Bingo! It settles at the centroid, the bivariate mean of <span class="math inline">\(x\)</span> and the mean of <span class="math inline">\(y\)</span> at once.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1234</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>df2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">runif</span>(N, <span class="dv">1</span>, <span class="dv">10</span>), <span class="at">y =</span> <span class="fu">runif</span>(N, <span class="dv">1</span>, <span class="dv">10</span>))</span>
@@ -506,6 +506,23 @@ Figure&nbsp;4: The centroid by springs. Each point pulls on a free ring, which s
 </div>
 </div>
 <p>Now make the bar free to slide up and down <em>and</em> to turn, with vertical springs to the points. It has two ways to move, so it needs two balances: the up and down forces cancel, and so do their turning effects (torques). Those two conditions are the two normal equations of least squares, and the bar settles on the regression line.</p>
+<p>To see this, let the bar be the line <span class="math inline">\(\hat{y} = a + b x\)</span>. The spring from point <span class="math inline">\(i\)</span> is stretched by the residual <span class="math inline">\(e_i = y_i - (a + b x_i)\)</span>, so it pulls on the bar with force <span class="math inline">\(k e_i\)</span>, up if the point is above the line, down if below. That force acts at distance <span class="math inline">\(x_i\)</span> from the origin, so its torque is <span class="math inline">\(x_i \, k e_i\)</span>. At rest, both totals are zero:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\text{forces:} \quad &amp; \sum_i k\, e_i = 0
+  &amp;&amp; \Longleftrightarrow \quad \sum_i (y_i - a - b x_i) = 0 \\
+\text{torques:} \quad &amp; \sum_i k\, x_i\, e_i = 0
+  &amp;&amp; \Longleftrightarrow \quad \sum_i x_i\, (y_i - a - b x_i) = 0
+\end{aligned}
+\]</span></p>
+<p>Collect terms and these are the textbook normal equations,</p>
+<p><span class="math display">\[
+\begin{aligned}
+n\, a + b \textstyle\sum x_i &amp;= \textstyle\sum y_i \\
+a \textstyle\sum x_i + b \textstyle\sum x_i^2 &amp;= \textstyle\sum x_i y_i
+\end{aligned}
+\]</span></p>
+<p>The physics tells you two things about the solution without any algebra. The force balance says the residuals sum to zero, so the line must pass through the centroid <span class="math inline">\((\bar{x}, \bar{y})\)</span>. And because the forces cancel, the torque balance holds about <em>any</em> pivot. Taking the pivot at <span class="math inline">\(\bar{x}\)</span> gives <span class="math inline">\(\sum (x_i - \bar{x})\, e_i = 0\)</span>, which leads straight to the familiar slope, <span class="math inline">\(b = \sum (x_i - \bar{x})(y_i - \bar{y}) / \sum (x_i - \bar{x})^2\)</span>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(mtcars, <span class="fu">aes</span>(wt, mpg)) <span class="sc">+</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> lm, <span class="at">formula =</span> y <span class="sc">~</span> x, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>

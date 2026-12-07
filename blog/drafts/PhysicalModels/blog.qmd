@@ -142,7 +142,7 @@ ggplot(df, aes(x, y)) +
   labs(x = "Value (x)", y = "Observation")
 ```
 
-In two dimensions, attach each point by a spring to a free ring. It settles at the centroid, the
+In two dimensions, attach each point by a spring to a free ring. Bingo! It settles at the centroid, the bivariate
 mean of $x$ and the mean of $y$ at once.
 
 ```{r}
@@ -166,6 +166,35 @@ Now make the bar free to slide up and down _and_ to turn, with vertical springs 
 It has two ways to move, so it needs two balances: the up and down forces cancel, and so do
 their turning effects (torques). Those two conditions are the two normal equations of least
 squares, and the bar settles on the regression line.
+
+To see this, let the bar be the line $\hat{y} = a + b x$. The spring from point $i$ is stretched
+by the residual $e_i = y_i - (a + b x_i)$, so it pulls on the bar with force $k e_i$, up if the
+point is above the line, down if below. That force acts at distance $x_i$ from the origin, so its
+torque is $x_i \, k e_i$. At rest, both totals are zero:
+
+$$
+\begin{aligned}
+\text{forces:} \quad & \sum_i k\, e_i = 0
+  && \Longleftrightarrow \quad \sum_i (y_i - a - b x_i) = 0 \\
+\text{torques:} \quad & \sum_i k\, x_i\, e_i = 0
+  && \Longleftrightarrow \quad \sum_i x_i\, (y_i - a - b x_i) = 0
+\end{aligned}
+$$
+
+Collect terms and these are the textbook normal equations,
+
+$$
+\begin{aligned}
+n\, a + b \textstyle\sum x_i &= \textstyle\sum y_i \\
+a \textstyle\sum x_i + b \textstyle\sum x_i^2 &= \textstyle\sum x_i y_i
+\end{aligned}
+$$
+
+The physics tells you two things about the solution without any algebra. The force balance
+says the residuals sum to zero, so the line must pass through the centroid $(\bar{x}, \bar{y})$.
+And because the forces cancel, the torque balance holds about _any_ pivot. Taking the pivot at
+$\bar{x}$ gives $\sum (x_i - \bar{x})\, e_i = 0$, which leads straight to the familiar slope,
+$b = \sum (x_i - \bar{x})(y_i - \bar{y}) / \sum (x_i - \bar{x})^2$.
 
 ```{r}
 #| eval: true
