@@ -317,11 +317,11 @@ window.Quarto = {
   <li><a href="#a-network-of-springs-multidimensional-scaling" id="toc-a-network-of-springs-multidimensional-scaling" class="nav-link" data-scroll-target="#a-network-of-springs-multidimensional-scaling">A network of springs: multidimensional scaling</a></li>
   </ul></li>
   <li><a href="#use-strings" id="toc-use-strings" class="nav-link" data-scroll-target="#use-strings"><span class="math inline">\(L_1\)</span> Estimation: Use strings, not springs!</a></li>
-  <li><a href="#the-table-at-the-center" id="toc-the-table-at-the-center" class="nav-link" data-scroll-target="#the-table-at-the-center">The table at the center</a></li>
   <li><a href="#hey-what-about-counts" id="toc-hey-what-about-counts" class="nav-link" data-scroll-target="#hey-what-about-counts">Hey, what about counts?</a>
   <ul class="collapse">
   <li><a href="#fitting-as-a-physical-process-animating-ipf-statsloglin" id="toc-fitting-as-a-physical-process-animating-ipf-statsloglin" class="nav-link" data-scroll-target="#fitting-as-a-physical-process-animating-ipf-statsloglin">Fitting as a physical process: Animating IPF (<code>stats::loglin()</code>)</a></li>
   </ul></li>
+  <li><a href="#the-table-at-the-center" id="toc-the-table-at-the-center" class="nav-link" data-scroll-target="#the-table-at-the-center">The table at the center</a></li>
   <li><a href="#none-of-this-is-new" id="toc-none-of-this-is-new" class="nav-link" data-scroll-target="#none-of-this-is-new">None of this is new</a></li>
   <li><a href="#what-is-new-here" id="toc-what-is-new-here" class="nav-link" data-scroll-target="#what-is-new-here">What is new here?</a></li>
   <li><a href="#where-the-analogy-breaks" id="toc-where-the-analogy-breaks" class="nav-link" data-scroll-target="#where-the-analogy-breaks">Where the analogy breaks</a></li>
@@ -383,7 +383,7 @@ window.Quarto = {
 <h2 class="dropcap anchored" data-anchor-id="introduction">Introduction</h2>
 <p>Some ideas in statistics are easiest to understand as algebra, some as geometry, and some as a graph. In <a href="https://friendly.github.io/blog/posts/2026-11-How-big/">How Big Is My Matrix?</a> I went back and forth among those three. This post is about a fourth way, older than any of them as a way of <em>thinking about</em> but also <em>doing</em> statistics: build a physical model, analogous to the statistical problem, and let that system find your answer.</p>
 <p>Here is the idea at its simplest. To find the mean of some numbers, mark them on a rod, attach each one by a spring to a sliding ring, and let go. The ring comes to rest where the springs’ pulls balance, and that is the mean. Replace the ring with a pivoting bar, and the bar settles on the least squares regression line. Nobody solves the normal equations. <strong>The springs do the work</strong>.</p>
-<div id="fig-mean-springs" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels. Five red points at 2, 3, 5, 9 and 11 on a horizontal grey rod, each joined by a blue zigzag spring to a ring on a second rod below. In (a) the ring is held at 9 and a red arrow labeled net pull points left. In (b) the ring rests at 6, labeled mean = (2 + 3 + 5 + 9 + 11) / 5 = 6." data-fig-align="center">
+<div id="fig-mean-springs" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two panels. Five red points at 2, 3, 5, 9 and 11 on a horizontal grey rod, each joined by a blue zigzag spring to a ring on a second rod below. In (a) the ring is held at 9 and a red arrow labeled net pull points left. In (b) the ring rests at 6, labeled mean = (2 + 3 + 5 + 9 + 11) / 5 = 6.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-mean-springs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="figures/mean-springs.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Two panels. Five red points at 2, 3, 5, 9 and 11 on a horizontal grey rod, each joined by a blue zigzag spring to a ring on a second rod below. In (a) the ring is held at 9 and a red arrow labeled net pull points left. In (b) the ring rests at 6, labeled mean = (2 + 3 + 5 + 9 + 11) / 5 = 6.">
@@ -705,78 +705,6 @@ Figure&nbsp;6: Groups come for free. Mapping <code>colour</code> to the number o
   pulls up and down.
 -->
 </section>
-<section id="the-table-at-the-center" class="level2">
-<h2 class="anchored" data-anchor-id="the-table-at-the-center">The table at the center</h2>
-<p>We can connect all these ideas in one table. It shows how each statistical idea in this collection translates into a physical analog, and what you can see when you draw it. The last row, for counts, comes next.</p>
-<!-- The piece's organizing table (from notes.md). Maybe make it the post's one big figure
-     instead: icons for each connector. -->
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Statistical idea</th>
-<th>Physical analog</th>
-<th>What you can see</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Least squares, mean</td>
-<td>Springs: the pull grows with the stretch</td>
-<td>The normal equations are the balance of forces and torques</td>
-</tr>
-<tr class="even">
-<td>Weighted least squares</td>
-<td>Springs of different stiffness</td>
-<td>Stiffer springs hold the line closer: weights are stiffness</td>
-</tr>
-<tr class="odd">
-<td>LAD, median</td>
-<td>Strings to hanging weights: the same pull, near or far</td>
-<td>Resists outliers in <span class="math inline">\(y\)</span>, but not points of high leverage</td>
-</tr>
-<tr class="even">
-<td>Robust regression, Huber’s M-estimator <span class="citation" data-cites="Huber:1964">(<a href="#ref-Huber:1964" role="doc-biblioref">Huber 1964</a>)</span></td>
-<td>Springs that give way: the pull grows with the stretch, but only up to a limit</td>
-<td>A wild point can’t drag the line far. If the pull never grows at all, the spring is a string, and we are back to LAD</td>
-</tr>
-<tr class="odd">
-<td>Principal components</td>
-<td>Springs perpendicular to the line</td>
-<td>The difference between regression and PCA</td>
-</tr>
-<tr class="even">
-<td>Ridge regression, shrinkage</td>
-<td>One more spring, to a prior value</td>
-<td>The estimate is pulled toward the prior</td>
-</tr>
-<tr class="odd">
-<td>Smoothing</td>
-<td>A chain of beads joined by springs</td>
-<td>Stiffer links give a smoother curve</td>
-</tr>
-<tr class="even">
-<td>Metric MDS</td>
-<td>A network of springs with rest lengths</td>
-<td>Springs still stretched at rest flag bad data</td>
-</tr>
-<tr class="odd">
-<td>Spatial median</td>
-<td>Varignon’s frame: strings through holes in a table</td>
-<td>The Weber problem of locating a factory</td>
-</tr>
-<tr class="even">
-<td>Loglinear models, counts</td>
-<td>A gas, with movable partitions</td>
-<td>IPF moves one set of partitions at a time; <span class="math inline">\(G^2\)</span> is the energy left</td>
-</tr>
-</tbody>
-</table>
-</section>
 <section id="hey-what-about-counts" class="level2 dropcap">
 <h2 class="dropcap anchored" data-anchor-id="hey-what-about-counts">Hey, what about counts?</h2>
 <p>All of this works because the data have <em>distances</em>: a residual, <span class="math inline">\(y_i - \hat{y}_i\)</span>, is a length, and a spring can be stretched by it. Categorical data have none. A table of counts, say hair color by eye color for 592 students (R’s <code>HairEyeColor</code>), only says how many people fall in each cell. There is nothing to stretch. Is there a physical model for this kind of data?</p>
@@ -910,6 +838,78 @@ Figure&nbsp;8: IPF for independence of hair and eye color, as the pressure model
 <p>There is a subtle difference between this animation and the ones for springs. The springs animations are a <strong>physical simulation</strong>: the rod or the network moves under the forces, step by step, and comes to rest at the same answer that <code>lm()</code> or PCA or a least squares MDS program gives. But no one actually computes a these that way. The animations are there to show you how this works, in a physical system</p>
 <p>In the IPF animation, each frame <strong>is</strong> a step of the algorithm, as <code>loglin()</code> runs it. So here “fitting is a physical system coming to rest” is not only a way of looking at the answer. It is also an explanation of <strong>how the answer is computed</strong>. It’s the step that eluded me for thirty years.</p>
 </section>
+</section>
+<section id="the-table-at-the-center" class="level2 dropcap">
+<h2 class="dropcap anchored" data-anchor-id="the-table-at-the-center">The table at the center</h2>
+<p>We can connect all these ideas in one table. It shows how each statistical idea in this collection translates into a physical analog, and what you can see when you draw it, from the mean by springs to counts as a gas.</p>
+<!-- The piece's organizing table (from notes.md). Maybe make it the post's one big figure
+     instead: icons for each connector. -->
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Statistical idea</th>
+<th>Physical analog</th>
+<th>What you can see</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Least squares, mean</td>
+<td>Springs: the pull grows with the stretch</td>
+<td>The normal equations are the balance of forces and torques</td>
+</tr>
+<tr class="even">
+<td>Weighted least squares</td>
+<td>Springs of different stiffness</td>
+<td>Stiffer springs hold the line closer: weights are stiffness</td>
+</tr>
+<tr class="odd">
+<td>LAD, median</td>
+<td>Strings to hanging weights: the same pull, near or far</td>
+<td>Resists outliers in <span class="math inline">\(y\)</span>, but not points of high leverage</td>
+</tr>
+<tr class="even">
+<td>Robust regression, Huber’s M-estimator <span class="citation" data-cites="Huber:1964">(<a href="#ref-Huber:1964" role="doc-biblioref">Huber 1964</a>)</span></td>
+<td>Springs that give way: the pull grows with the stretch, but only up to a limit</td>
+<td>A wild point can’t drag the line far. If the pull never grows at all, the spring is a string, and we are back to LAD</td>
+</tr>
+<tr class="odd">
+<td>Principal components</td>
+<td>Springs perpendicular to the line</td>
+<td>The difference between regression and PCA</td>
+</tr>
+<tr class="even">
+<td>Ridge regression, shrinkage</td>
+<td>One more spring, to a prior value</td>
+<td>The estimate is pulled toward the prior</td>
+</tr>
+<tr class="odd">
+<td>Smoothing</td>
+<td>A chain of beads joined by springs</td>
+<td>Stiffer links give a smoother curve</td>
+</tr>
+<tr class="even">
+<td>Metric MDS</td>
+<td>A network of springs with rest lengths</td>
+<td>Springs still stretched at rest flag bad data</td>
+</tr>
+<tr class="odd">
+<td>Spatial median</td>
+<td>Varignon’s frame: strings through holes in a table</td>
+<td>The Weber problem of locating a factory</td>
+</tr>
+<tr class="even">
+<td>Loglinear models, counts</td>
+<td>A gas, with movable partitions</td>
+<td>IPF moves one set of partitions at a time; <span class="math inline">\(G^2\)</span> is the energy left</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="none-of-this-is-new" class="level2 dropcap">
 <h2 class="dropcap anchored" data-anchor-id="none-of-this-is-new">None of this is new</h2>

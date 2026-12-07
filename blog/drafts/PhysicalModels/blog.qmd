@@ -451,28 +451,6 @@ for it is the same re-stiffening idea as IRLS.
   pulls up and down.
 -->
 
-## The table at the center
-
-We can connect all these ideas in one table. It shows how each statistical idea in this
-collection translates into a physical analog, and what you can see when you draw it. The last row,
-for counts, comes next.
-
-<!-- The piece's organizing table (from notes.md). Maybe make it the post's one big figure
-     instead: icons for each connector. -->
-
-| Statistical idea | Physical analog | What you can see |
-|---|---|---|
-| Least squares, mean | Springs: the pull grows with the stretch | The normal equations are the balance of forces and torques |
-| Weighted least squares | Springs of different stiffness | Stiffer springs hold the line closer: weights are stiffness |
-| LAD, median | Strings to hanging weights: the same pull, near or far | Resists outliers in $y$, but not points of high leverage |
-| Robust regression, Huber's M-estimator [@Huber:1964] | Springs that give way: the pull grows with the stretch, but only up to a limit | A wild point can't drag the line far. If the pull never grows at all, the spring is a string, and we are back to LAD |
-| Principal components | Springs perpendicular to the line | The difference between regression and PCA |
-| Ridge regression, shrinkage | One more spring, to a prior value | The estimate is pulled toward the prior |
-| Smoothing | A chain of beads joined by springs | Stiffer links give a smoother curve |
-| Metric MDS | A network of springs with rest lengths | Springs still stretched at rest flag bad data |
-| Spatial median | Varignon's frame: strings through holes in a table | The Weber problem of locating a factory |
-| Loglinear models, counts | A gas, with movable partitions | IPF moves one set of partitions at a time; $G^2$ is the energy left |
-
 ## Hey, what about counts? {.dropcap}
 
 All of this works because the data have _distances_: a residual, $y_i - \hat{y}_i$, is a length,
@@ -636,6 +614,28 @@ In the IPF animation, each frame **is** a step of the algorithm, as `loglin()`
 runs it. So here "fitting is a physical system coming to rest" is not only a way of looking at
 the answer. It is also an explanation of **how the answer is computed**. It's the step that
 eluded me for thirty years.
+
+## The table at the center {.dropcap}
+
+We can connect all these ideas in one table. It shows how each statistical idea in this
+collection translates into a physical analog, and what you can see when you draw it, from the
+mean by springs to counts as a gas.
+
+<!-- The piece's organizing table (from notes.md). Maybe make it the post's one big figure
+     instead: icons for each connector. -->
+
+| Statistical idea | Physical analog | What you can see |
+|---|---|---|
+| Least squares, mean | Springs: the pull grows with the stretch | The normal equations are the balance of forces and torques |
+| Weighted least squares | Springs of different stiffness | Stiffer springs hold the line closer: weights are stiffness |
+| LAD, median | Strings to hanging weights: the same pull, near or far | Resists outliers in $y$, but not points of high leverage |
+| Robust regression, Huber's M-estimator [@Huber:1964] | Springs that give way: the pull grows with the stretch, but only up to a limit | A wild point can't drag the line far. If the pull never grows at all, the spring is a string, and we are back to LAD |
+| Principal components | Springs perpendicular to the line | The difference between regression and PCA |
+| Ridge regression, shrinkage | One more spring, to a prior value | The estimate is pulled toward the prior |
+| Smoothing | A chain of beads joined by springs | Stiffer links give a smoother curve |
+| Metric MDS | A network of springs with rest lengths | Springs still stretched at rest flag bad data |
+| Spatial median | Varignon's frame: strings through holes in a table | The Weber problem of locating a factory |
+| Loglinear models, counts | A gas, with movable partitions | IPF moves one set of partitions at a time; $G^2$ is the energy left |
 
 ## None of this is new {.dropcap}
 
