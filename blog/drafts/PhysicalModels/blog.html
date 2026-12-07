@@ -383,7 +383,7 @@ window.Quarto = {
 <h2 class="dropcap anchored" data-anchor-id="introduction">Introduction</h2>
 <p>Some ideas in statistics are easiest to understand as algebra, some as geometry, and some as a graph. In <a href="https://friendly.github.io/blog/posts/2026-11-How-big/">How Big Is My Matrix?</a> I went back and forth among those three. This post is about a fourth way, older than any of them as a way of <em>thinking about</em> but also <em>doing</em> statistics: build a physical model, analogous to the statistical problem, and let that system find your answer.</p>
 <p>Here is the idea at its simplest. To find the mean of some numbers, mark them on a rod, attach each one by a spring to a sliding ring, and let go. The ring comes to rest where the springs’ pulls balance, and that is the mean. Replace the ring with a pivoting bar, and the bar settles on the least squares regression line. Nobody solves the normal equations. <strong>The springs do the work</strong>.</p>
-<div id="fig-mean-springs" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two panels. Five red points at 2, 3, 5, 9 and 11 on a horizontal grey rod, each joined by a blue zigzag spring to a ring on a second rod below. In (a) the ring is held at 9 and a red arrow labeled net pull points left. In (b) the ring rests at 6, labeled mean = (2 + 3 + 5 + 9 + 11) / 5 = 6.">
+<div id="fig-mean-springs" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels. Five red points at 2, 3, 5, 9 and 11 on a horizontal grey rod, each joined by a blue zigzag spring to a ring on a second rod below. In (a) the ring is held at 9 and a red arrow labeled net pull points left. In (b) the ring rests at 6, labeled mean = (2 + 3 + 5 + 9 + 11) / 5 = 6." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-mean-springs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="figures/mean-springs.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Two panels. Five red points at 2, 3, 5, 9 and 11 on a horizontal grey rod, each joined by a blue zigzag spring to a ring on a second rod below. In (a) the ring is held at 9 and a red arrow labeled net pull points left. In (b) the ring rests at 6, labeled mean = (2 + 3 + 5 + 9 + 11) / 5 = 6.">
@@ -410,7 +410,7 @@ Figure&nbsp;1: The mean by springs. Each number on the upper rod is joined by a 
 <p>Thirty years ago <span class="citation" data-cites="Friendly:95">(<a href="#ref-Friendly:95" role="doc-biblioref">Friendly 1995</a>)</span> I proposed a different physical model for those: observations as molecules of a gas, packed into chambers whose sizes come from a model. That idea finally has a working implementation, in the latest version (0.6.0) of <a href="https://friendly.github.io/ggmosaic2/">ggmosaic2</a>.</p>
 <p>Two mottoes sum up the two halves:</p>
 <blockquote class="blockquote">
-<p><em>Just connect your observations to what you want to estimate with springs, and bingo!, let the springs give the answer.</em></p>
+<p><em>Just connect your observations to what you want to estimate with springs, and — bingo! — let the springs give the answer.</em></p>
 </blockquote>
 <blockquote class="blockquote">
 <p><em>Just sort your observations into containers of size proportional to those in your model. Let pressure and energy do their work. Bingo! You get the answer.</em></p>
@@ -495,7 +495,7 @@ Figure&nbsp;3: The mean by springs. Ten observations, each joined by a spring to
 </div>
 </div>
 </div>
-<p>In two dimensions, attach each point by a spring to a free ring. Bingo! It settles at the centroid, the bivariate mean: the mean of <span class="math inline">\(x\)</span> and the mean of <span class="math inline">\(y\)</span> at once.</p>
+<p>In two dimensions, attach each point by a spring to a free ring. It settles at the centroid, the bivariate mean: the mean of <span class="math inline">\(x\)</span> and the mean of <span class="math inline">\(y\)</span> at once.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1234</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>df2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">runif</span>(N, <span class="dv">1</span>, <span class="dv">10</span>), <span class="at">y =</span> <span class="fu">runif</span>(N, <span class="dv">1</span>, <span class="dv">10</span>))</span>
@@ -840,7 +840,7 @@ Figure&nbsp;7: Hair color and eye color as a gas. Left: tile areas are the obser
 </figcaption>
 </figure>
 </div>
-<p>That gives the second motto: <em>just sort your observations into containers of size proportional to those in your model, and let pressure and energy do their work.</em></p>
+<p>That gives the second motto: <em>just sort your observations into containers of size proportional to those in your model. Let pressure and energy do their work. Bingo! You get the answer.</em></p>
 <!-- Notes (from the ggmosaic2 pressure-model vignette):
 - Categorical data: no distances, only a table of counts. Sall (1991), Friendly (1995, 1997).
 - Molecules of a gas in a chamber of height p: Boyle's law -> pressure ~ 1/p; we SEE pressure as
@@ -926,10 +926,10 @@ Figure&nbsp;8: IPF for independence of hair and eye color, as the pressure model
 <section id="what-is-new-here" class="level2 dropcap">
 <h2 class="dropcap anchored" data-anchor-id="what-is-new-here">What is new here?</h2>
 <p>If the ideas are old, what is new? I think three things, and the third is the one I like best.</p>
-<p><strong>The models can be drawn.</strong> Donkin and Newcomb described their models in words. Gaines and Palfrey built theirs in a machine shop, and Farebrother drew his by hand. In <code>ggsprings</code>, a spring is a ggplot2 geom, so a physical model is just another layer on an ordinary plot of the data. The things that matter physically, such as stretch and stiffness, can be mapped to aesthetics like any other variable, and groups and facets come for free. In <code>ggmosaic2</code>, the gas model is a mosaic plot with <code>area = "expected"</code> and <code>jitter = TRUE</code>. That was the most challenging problem in implementing this, to give a reasonably accurate picture of the physics.</p>
+<p><strong>The models can be drawn.</strong> Donkin and Newcomb described their models in words. Gaines and Palfrey built theirs in a machine shop, and Farebrother drew his by hand. In <code>ggsprings</code>, a spring is a ggplot2 geom, so a physical model is just another layer on an ordinary plot of the data. The things that matter physically, such as stretch and stiffness, can be mapped to aesthetics like any other variable, and groups and facets come for free. In <code>ggmosaic2</code>, the gas model is a mosaic plot with <code>area = "expected"</code> and <code>jitter = TRUE</code>. That was the hardest part to implement: drawing the tiles at the sizes a model expects, and filling them with points, so that the density of points shows the pressure.</p>
 <p><strong>The models move.</strong> A static picture shows where the system comes to rest. An animation shows it getting there: the regression line rocking into place, the PCA line turning, the map of European cities sorting itself out, the partitions of a mosaic sliding at each IPF step. For teaching, the motion is often what makes the idea click. And for IPF the motion is the algorithm.</p>
 <p><strong>Many problems, one framework.</strong> Each of the older models was made for one problem. Put them together and they are one idea: <em>a statistical estimate is where a physical system comes to rest</em>. The fitting criterion is the potential energy, the estimating equations are the balance of forces, and an algorithm is the system moving toward rest. Then a new problem asks a simple question: what should connect the data to the estimate? Springs give least squares, stiffness gives weights, strings give the median and LAD, springs that give way give Huber’s estimator, a network of springs gives MDS. And when there are no distances at all, a gas gives maximum likelihood for counts. That is what the table <a href="#the-table-at-the-center">above</a> sums up.</p>
-<p>The software is open, too. Anyone can take the code for one of these figures and change the connector, the data or the model, and see what happens. Or even better: extend these ideas to related situations; make the figures produced by <code>ggsprings</code> and <code>ggmosaic2</code> prettier in some respect.</p>
+<p>The software is open, too. Anyone can take the code for one of these figures and change the connector, the data or the model, and see what happens. Better still, extend the ideas to other problems, or make the figures from <code>ggsprings</code> and <code>ggmosaic2</code> better. I’d like to hear about it.</p>
 </section>
 <section id="where-the-analogy-breaks" class="level2 dropcap">
 <h2 class="dropcap anchored" data-anchor-id="where-the-analogy-breaks">Where the analogy breaks</h2>

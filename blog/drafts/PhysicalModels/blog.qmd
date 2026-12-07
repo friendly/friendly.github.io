@@ -77,7 +77,7 @@ That idea finally has a working implementation, in the latest version (0.6.0) of
 
 Two mottoes sum up the two halves:
 
-> _Just connect your observations to what you want to estimate with springs, and bingo!, let the
+> _Just connect your observations to what you want to estimate with springs, and --- bingo! --- let the
 > springs give the answer._
 
 > _Just sort your observations into containers of size proportional to those in your model. Let
@@ -153,7 +153,7 @@ ggplot(df, aes(x, y)) +
   labs(x = "Value (x)", y = "Observation")
 ```
 
-In two dimensions, attach each point by a spring to a free ring. Bingo! It settles at the centroid, the bivariate
+In two dimensions, attach each point by a spring to a free ring. It settles at the centroid, the bivariate
 mean: the mean of $x$ and the mean of $y$ at once.
 
 ```{r}
@@ -542,7 +542,7 @@ ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
 ```
 
 That gives the second motto: _just sort your observations into containers of size proportional to
-those in your model, and let pressure and energy do their work._
+those in your model. Let pressure and energy do their work. Bingo! You get the answer._
 
 <!-- Notes (from the ggmosaic2 pressure-model vignette):
 - Categorical data: no distances, only a table of counts. Sall (1991), Friendly (1995, 1997).
@@ -674,8 +674,9 @@ built theirs in a machine shop, and Farebrother drew his by hand. In `ggsprings`
 ggplot2 geom, so a physical model is just another layer on an ordinary plot of the data. The things
 that matter physically, such as stretch and stiffness, can be mapped to aesthetics like any other
 variable, and groups and facets come for free. In `ggmosaic2`, the gas model is a mosaic plot with
-`area = "expected"` and `jitter = TRUE`. That was the most challenging problem in implementing
-this, to give a reasonably accurate picture of the physics.
+`area = "expected"` and `jitter = TRUE`. That was the hardest part to implement: drawing the tiles
+at the sizes a model expects, and filling them with points, so that the density of points shows the
+pressure.
 
 **The models move.** A static picture shows where the system comes to rest. An animation shows it
 getting there: the regression line rocking into place, the PCA line turning, the map of European
@@ -692,8 +693,8 @@ gives MDS. And when there are no distances at all, a gas gives maximum likelihoo
 is what the table [above](#the-table-at-the-center) sums up.
 
 The software is open, too. Anyone can take the code for one of these figures and change the
-connector, the data or the model, and see what happens. Or even better: extend these ideas to related
-situations; make the figures produced by `ggsprings` and `ggmosaic2` prettier in some respect.
+connector, the data or the model, and see what happens. Better still, extend the ideas to other
+problems, or make the figures from `ggsprings` and `ggmosaic2` better. I'd like to hear about it.
 
 ## Where the analogy breaks {.dropcap}
 
