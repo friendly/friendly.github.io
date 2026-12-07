@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Michael Friendly">
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="A statistical estimate is where a physical system comes to rest. Springs give least squares, strings give least absolute deviations, and a gas under pressure gives maximum likelihood for counts. Two R packages, ggsprings and ggmosaic2, let you draw these systems and watch them settle.">
 
 <title>Springs, Strings and Gas</title>
@@ -356,7 +356,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -759,6 +759,68 @@ Figure&nbsp;6: Groups come for free. Mapping <code>colour</code> to the number o
 </section>
 <section id="hey-what-about-counts" class="level2">
 <h2 class="anchored" data-anchor-id="hey-what-about-counts">Hey, what about counts?</h2>
+<p>All of this works because the data have <em>distances</em>: a residual, <span class="math inline">\(y_i - \hat{y}_i\)</span>, is a length, and a spring can be stretched by it. Categorical data have none. A table of counts, say hair color by eye color for 592 students (R’s <code>HairEyeColor</code>), only says how many people fall in each cell. There is nothing to stretch. Is there a physical model for this kind of data?</p>
+<p>John Sall <span class="citation" data-cites="Sall:91b">(<a href="#ref-Sall:91b" role="doc-biblioref">1991</a>)</span> suggested one, and I worked it out for loglinear models and mosaic displays <span class="citation" data-cites="Friendly:95 Friendly:97">(<a href="#ref-Friendly:95" role="doc-biblioref">Friendly 1995</a>, <a href="#ref-Friendly:97" role="doc-biblioref">1998</a>)</span>. Instead of springs, use a <strong>gas</strong>. Think of each observation as a molecule of an ideal gas, and each cell of the table as a chamber the molecules are packed into.</p>
+<p>Take the 71 people with red hair. Put them in a cylinder of height 1, closed by a piston. A chamber of height 1 stands for probability 1, and there the gas is at ambient pressure, pushing on nothing. If the probability of red hair is <span class="math inline">\(p\)</span>, the same 71 molecules are squeezed into a chamber of height <span class="math inline">\(p\)</span>. By Boyle’s law (pressure × volume is constant), the pressure goes up as <span class="math inline">\(1/p\)</span>. And pressure is something we can <em>see</em>: it is the <strong>density of the observations</strong>, the number of points per unit of area.</p>
+<p>Squeezing the gas takes work. Pushing the piston from height 1 down to <span class="math inline">\(p\)</span> takes energy <span class="math inline">\(\int_p^1 dh/h = -\log p\)</span> for each molecule, so a chamber of <span class="math inline">\(n\)</span> molecules at height <span class="math inline">\(p\)</span> stores energy <span class="math inline">\(-n \log p\)</span>. That is the negative log likelihood. So for counts, as for springs, <strong>the energy of the system is the fitting criterion</strong>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://friendly.github.io/ggmosaic2/articles/pressure-model_files/figure-html/pressure-energy-1.png" class="img-fluid figure-img" style="width:80.0%"></p>
+<figcaption>The 71 red-haired people at ambient pressure (left) and compressed into a chamber of height <span class="math inline">\(p\)</span> (right). Pressure is seen as the density of points; the energy of compression is <span class="math inline">\(-\log p\)</span> per observation. A modern redraw of Friendly (1995), Fig. 2, from the ggmosaic2 pressure-model vignette.</figcaption>
+</figure>
+</div>
+<p>Now stack the chambers for all the cells into one container, with <strong>movable partitions</strong> between them. The molecules push on the partitions, which slide until the pressure is the same everywhere. That happens when each chamber’s size is proportional to its count, <span class="math inline">\(p_i = n_i / n\)</span>: the maximum likelihood estimate. The likelihood equations are just the conditions for the forces on the partitions to balance.</p>
+<p>A model, such as independence of hair and eye color, is a constraint on where the partitions may go. Hold them there, and some chambers are crowded (more observations than the model expects, high pressure) while others are sparse. The extra energy needed to hold the partitions away from where they want to be is half the likelihood-ratio statistic, <span class="math inline">\(G^2\)</span>.</p>
+<p>This is exactly what a mosaic display can show, if you fill each tile with one point per observation. In an ordinary mosaic, tile areas are proportional to the observed counts, so the partitions are where the gas puts them and the points have the same density everywhere. Draw the tiles with the areas the model <em>expects</em> instead, and the density of points shows the pressure: the crowded tiles are where the model doesn’t fit. In ggmosaic2 that is <code>area = "expected"</code> with <code>jitter = TRUE</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggmosaic2)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>hec <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(HairEyeColor)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(hec, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">product</span>(Hair, Eye), <span class="at">weight =</span> Freq)) <span class="sc">+</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_mosaic</span>(<span class="at">alpha =</span> <span class="fl">0.15</span>, <span class="at">jitter =</span> <span class="cn">TRUE</span>, <span class="at">jitter_color =</span> <span class="st">"black"</span>, <span class="at">seed =</span> <span class="dv">1995</span>) <span class="sc">+</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_mosaic</span>()</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(hec, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">product</span>(Hair, Eye), <span class="at">weight =</span> Freq)) <span class="sc">+</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_mosaic</span>(<span class="at">expected =</span> <span class="st">"independence"</span>, <span class="at">area =</span> <span class="st">"expected"</span>,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>              <span class="at">jitter =</span> <span class="cn">TRUE</span>, <span class="at">jitter_color =</span> <span class="st">"black"</span>, <span class="at">seed =</span> <span class="dv">1995</span>) <span class="sc">+</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_residual</span>() <span class="sc">+</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_mosaic</span>() <span class="sc">+</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="fig-pressure-mosaics" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pressure-mosaics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="cell-output-display quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-pressure-mosaics" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-pressure-mosaics-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-pressure-mosaics-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="blog_files/figure-html/fig-pressure-mosaics-1.png" class="img-fluid figure-img" data-ref-parent="fig-pressure-mosaics" width="480">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-pressure-mosaics-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) Observed: the saturated model
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="cell-output-display quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-pressure-mosaics" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-pressure-mosaics-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-pressure-mosaics-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="blog_files/figure-html/fig-pressure-mosaics-2.png" class="img-fluid figure-img" data-ref-parent="fig-pressure-mosaics" width="480">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-pressure-mosaics-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) Independence: expected areas
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pressure-mosaics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: Hair color and eye color as a gas. Left: tile areas are the observed counts, so the gas is at the same pressure everywhere. Right: the areas expected under independence. Points crowd into the tiles where there are more people than independence allows (blue-eyed blonds, brown-eyed black hair), and thin out where there are fewer; shading shows the Pearson residuals.
+</figcaption>
+</figure>
+</div>
+<p>That gives the second motto: <em>just sort your observations into containers of size proportional to those in your model, and let pressure and energy do their work.</em></p>
 <!-- Notes (from the ggmosaic2 pressure-model vignette):
 - Categorical data: no distances, only a table of counts. Sall (1991), Friendly (1995, 1997).
 - Molecules of a gas in a chamber of height p: Boyle's law -> pressure ~ 1/p; we SEE pressure as
@@ -769,14 +831,6 @@ Figure&nbsp;6: Groups come for free. Mapping <code>colour</code> to the number o
 - ggmosaic2: an expected-area mosaic filled with points; crowded cells hold more than the model
   expects.
 -->
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggmosaic2)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>hec <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(HairEyeColor)</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(hec, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">product</span>(Hair, Eye), <span class="at">weight =</span> Freq)) <span class="sc">+</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_mosaic</span>(<span class="at">expected =</span> <span class="st">"independence"</span>, <span class="at">area =</span> <span class="st">"expected"</span>,</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>              <span class="at">alpha =</span> <span class="fl">0.15</span>, <span class="at">jitter =</span> <span class="cn">TRUE</span>, <span class="at">seed =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_mosaic</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
 </section>
 <section id="fitting-as-a-physical-process" class="level2">
 <h2 class="anchored" data-anchor-id="fitting-as-a-physical-process">Fitting as a physical process</h2>
@@ -841,6 +895,9 @@ Farebrother, R. W. 1987. <span>“Mechanical Representations of the <span class=
 <div id="ref-Friendly:95" class="csl-entry" role="listitem">
 Friendly, M. 1995. <span>“Conceptual and Visual Models for Categorical Data.”</span> <em>Tas</em> 49: 153–60. <a href="https://doi.org/10.1080/00031305.1995.10476134">https://doi.org/10.1080/00031305.1995.10476134</a>.
 </div>
+<div id="ref-Friendly:97" class="csl-entry" role="listitem">
+Friendly, M. 1998. <span>“Conceptual Models for Visualizing Contingency Table Data.”</span> Chap. 2 in <em>Visualization of Categorical Data</em>, edited by Michael Greenacre and Jorg Blasius. Academic Press. <a href="https://doi.org/10.1016/B978-012299045-8/50003-6">https://doi.org/10.1016/B978-012299045-8/50003-6</a>.
+</div>
 <div id="ref-FruchtermanReingold:1991" class="csl-entry" role="listitem">
 Fruchterman, Thomas M. J., and Edward M. Reingold. 1991. <span>“Graph Drawing by Force-Directed Placement.”</span> <em>Software: Practice and Experience</em> 21 (11): 1129–64. <a href="https://doi.org/10.1002/spe.4380211102">https://doi.org/10.1002/spe.4380211102</a>.
 </div>
@@ -858,6 +915,9 @@ Newcomb, Simon. 1873a. <span>“A Mechanical Representation of a Familair Proble
 </div>
 <div id="ref-Newcomb-1873b" class="csl-entry" role="listitem">
 Newcomb, Simon. 1873b. <span>“Note on a Mechanical Representation of Some Cases in the Method of Least Squares.”</span> <em>Monthly Notices of the Royal Astronomical Society</em> 33: 574.
+</div>
+<div id="ref-Sall:91b" class="csl-entry" role="listitem">
+Sall, J. 1991. <span>“The Conceptual Model for Categorical Responses.”</span> <em>ASA Statistical Computing and Statistical Graphics Newsletter</em> 3 (November): 33–36.
 </div>
 <div id="ref-Stigler:1986" class="csl-entry" role="listitem">
 Stigler, Stephen M. 1986. <em>The History of Statistics: The Measurement of Uncertainty Before 1900</em>. Belknap Press of Harvard University Press.
