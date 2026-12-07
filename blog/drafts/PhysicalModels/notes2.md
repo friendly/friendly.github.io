@@ -218,8 +218,8 @@ Has: `ipf-hec.gif`, plus the unrun `ipf-steps` chunk.
 
 No figures. Candidates:
 
-- **Gaines & Palphrey (1932) curve-fitting machine:** `Gaines-fig1.png` / `Gaines-fig2.png` in
-  ggsprings vignettes/figures. `GainesPalphrey:1932` is already in `references.bib`.
+- **Gaines & Palfrey (1932) curve-fitting machine:** `Gaines-fig1.png` / `Gaines-fig2.png` in
+  ggsprings vignettes/figures. `GainesPalfrey:1932` is already in `references.bib`.
 - **Friendly (1995) Fig. 2** as originally printed (from `amstat95.pdf`), next to the modern
   redraw, would be a nice "30 years later" moment. Or save it for here and use only the
   redraw in the counts section.

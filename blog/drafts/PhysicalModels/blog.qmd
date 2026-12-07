@@ -1,7 +1,7 @@
 ---
-title: "Springs, Strings and Gas"
-subtitle: "Physical models for statistical ideas"
-description: "A statistical estimate is where a physical system comes to rest. Springs give least squares, strings give least absolute deviations, and a gas under pressure gives maximum likelihood for counts. Two R packages, ggsprings and ggmosaic2, let you draw these systems and watch them settle."
+title: "Springs, Strings and Gas: Physical models for statistical ideas"
+description: "A statistical estimate can be cast as a physical system comes to rest, forces balance,
+and potential energy is minimzed. Springs give least squares, strings give least absolute deviations, and a gas under pressure gives maximum likelihood for counts. Two R packages, ggsprings and ggmosaic2, let you draw these systems and watch them settle."
 author: "Michael Friendly"
 date: last-modified
 draft: true
@@ -36,7 +36,8 @@ execute:
 Some ideas in statistics are easiest to understand as algebra, some as geometry, and some as a
 graph. In [How Big Is My Matrix?](https://friendly.github.io/blog/posts/2026-11-How-big/) I
 went back and forth among those three. This post is about a fourth way, older than any of them
-as a way of _doing_ statistics: build a physical model and let it find the answer.
+as a way of _thinking about_ but also _doing_ statistics: build a physical model, analogous to the
+statistical problem, and let that system find your answer.
 
 Here is the idea at its simplest. To find the mean of some numbers, mark them on a rod, attach
 each one by a spring to a sliding ring, and let go. The ring comes to rest where the springs'
@@ -52,17 +53,27 @@ on the least squares regression line. Nobody solves the normal equations. **The 
 I've been playing with this lately, first in a small package,
 [ggsprings](https://friendly.github.io/ggsprings/), meant only to draw springs in `ggplot2`.
 The initial idea was to use this to illustrate least squares fitting, as in linear regression and principal components analysis.
+
 As often happens, one thing led to another:
 
-- once you can draw springs, you want to draw them _stretched_, with the stretch showing;
-- once you can draw them, you want to watch them _move_, and settle;
+- once you can draw springs, you want to draw them _stretched_, with the stretch showing as visual attributes of the springs;
+- once you can draw them, you want to watch them _move_, and settle. By the graces of R graphics facilities, **animating** this became possible. In a few cases, this also led to a visual portrayal of how the algorithm worked.
+- once you had mastered least squares for standard problems, you could easily extend this to related problems such as weighted least squares, smoothing, shrinkage, and robust methods.
 - once least squares works, you ask about other criteria. For least absolute deviations,
   the answer is to **use strings, not springs!**
 
-And then there's categorical data, which has no distances to put springs on, only counts in the
-cells of a table. Thirty years ago [@Friendly:95] I proposed a different physical model for
+### Categorical data
+
+And then there's categorical data, just a table of frequencies, classified by multiple factors,
+such as people in categories of hair color, eye color and sex.
+This has no distances or points to attach springs to, only counts in the
+cells of a table, for which the statistical questions concern **independence** and **association**
+among the table factors
+
+Thirty years ago [@Friendly:95] I proposed a different physical model for
 those: observations as molecules of a gas, packed into chambers whose sizes come from a model.
-That idea finally has a working implementation, in [ggmosaic2](https://friendly.github.io/ggmosaic2/).
+That idea finally has a working implementation, in the latest version (v 0.6.0) of
+[ggmosaic2](https://friendly.github.io/ggmosaic2/).
 
 Two mottoes sum up the two halves:
 
@@ -208,7 +219,7 @@ ggplot(mtcars, aes(wt, mpg)) +
   geom_point(size = 2)
 ```
 
-## Springs in the grammar of graphics
+### Springs in the grammar of graphics
 
 `ggplot2` builds a graph from **layers** [@Wilkinson:99; @Wickham:2010:gog]. Each layer maps
 variables in the data to **aesthetics** (position `x` and `y`, `colour`, `size`, ...) and
@@ -326,7 +337,7 @@ which is where we are headed in [Use strings, not springs!](#use-strings).
 - Also in "Springs to Try": one-way ANOVA (springs within and between groups), surveying.
 -->
 
-## A network of springs: multidimensional scaling
+### A network of springs: multidimensional scaling
 
 So far every spring has run from a data point to the thing being estimated. But springs can also
 join the data points to each other. Take a table of road distances between 21 European cities
@@ -538,37 +549,137 @@ those in your model, and let pressure and energy do their work._
   expects.
 -->
 
-## Fitting as a physical process
+### Fitting as a physical process: Animating IPF (`stats::loglin()`)
 
-<!-- Notes:
-- IPF: each step releases one set of partitions and lets that margin balance; G² (the energy in
-  the partitions still forced) falls at every step [@Friendly:95, eq. 3].
-- Here the animation IS the statistical algorithm, one frame per IPF step, as loglin() runs it.
-  The contrast with the springs animations is worth a paragraph.
-- Hair x Eye x Sex, no-three-way model: G² 475 -> 21.8 -> 11.8 -> 7.6 in the first cycle,
-  converging to 6.76 on 9 df.
--->
+So far I have just put the partitions where a model says they go. But how does a program find
+those places? For loglinear models the standard answer is **iterative proportional fitting** (IPF),
+the algorithm in `stats::loglin()`, and it has a direct physical reading.
 
-```{r ipf-steps}
-steps <- ipf_steps(HairEyeColor, ~ (Hair + Eye + Sex)^2)
+A loglinear model is defined by the margins it fits. Independence of hair and eye color fits the
+Hair totals and the Eye totals, and nothing else. IPF starts with every cell the same size, then
+goes through the margins in turn, rescaling the fitted table so that one margin matches the data. In
+the gas model, each step **releases one set of partitions** and lets them slide until the pressure
+across that margin is equal, while the others stay where they are. Then on to the next margin, and
+round again, until nothing moves. At every step, $G^2$, the energy still held in the partitions,
+goes down [@Friendly:95, eq. 3].
+
+`ggmosaic2::ipf_steps()` runs IPF just as `loglin()` does, but keeps the fitted table after every
+step. It returns a summary of the steps (the margin fitted, and $G^2$ and $X^2$ after each one)
+and the list of fitted tables. Other functions draw them:
+
+* `ipf_plot()` draws one step as an expected-area mosaic, filled with one point per observation;
+* `ipf_panels()` draws several steps side by side, for print;
+* `ipf_trace()` plots $G^2$ against the step: the energy of the fit as it falls;
+* `ipf_gif()` makes the animation, with the fitted tables interpolated between steps.
+
+The points use the same random seed at every step, so each person keeps their place in their cell
+and moves with the partitions.
+
+Here is the independence model for the Hair × Eye table (summed over Sex):
+
+```{r}
+#| eval: true
+#| label: ipf-steps
+steps <- ipf_steps(margin.table(HairEyeColor, 1:2), ~ Hair + Eye)
 steps
-ipf_trace(steps)
 ```
 
-![Iterative proportional fitting for the Hair × Eye × Sex data, as the pressure model. From the ggmosaic2 pressure-model vignette.](https://friendly.github.io/ggmosaic2/articles/fig/ipf-hec.gif){width="70%" fig-align="center"}
+```{r}
+#| eval: true
+#| label: fig-ipf-independence
+#| fig-width: 9
+#| fig-height: 3.6
+#| fig-cap: "IPF for independence of hair and eye color, as the pressure model. Step 0: all cells equal. Step 1: the Hair partitions are released, and the columns take widths in proportion to the Hair totals. Step 2: the Eye partitions are released, and the rows take heights in proportion to the Eye totals, the same in every column. Shading shows the Pearson residuals."
+ipf_panels(steps, at = 0:2)
+```
+
+The three panels of @fig-ipf-independence tell the story.
+
+* **Step 0.** All 16 cells start the same size, $592 / 16 = 37$ people each. The pressure is
+  high where there are many people (brown hair, brown eyes) and low where there are few (red hair,
+  green eyes). $G^2 = 453.3$ is the energy it takes to hold all the partitions at equal spacing.
+* **Step 1** releases the Hair partitions. The columns slide until their widths are proportional to
+  the Hair totals (108, 286, 71 and 127), and $G^2$ falls to 287.7.
+* **Step 2** releases the Eye partitions. The rows slide until their heights are proportional to
+  the Eye totals (220, 215, 93 and 64). Independence says the rows must have the same heights in
+  every column, so the partitions stay in straight lines across the mosaic. $G^2$ falls to 146.4.
+
+A second cycle changes nothing. Independence has a closed form, $\hat{m}_{ij} = n_{i+} n_{+j} / n$,
+and IPF gets there in a single cycle. What is left, $G^2 = 146.4$ on 9 df, is the energy needed to
+keep the partitions straight: the association of hair and eye color. The crowded tiles in the last
+panel (black hair with brown eyes, blond hair with blue eyes) are where the gas pushes hardest
+against that constraint. This is the right panel of @fig-pressure-mosaics, reached one step at a
+time.
+
+When a model has no closed form, the partitions keep moving, by smaller amounts in each cycle. For
+the full Hair × Eye × Sex table, the model with all three two-way associations but no three-way
+interaction takes $G^2$ from 475 to 21.8, 11.8 and 7.6 in the first cycle, and it settles at 6.76 on
+9 df. The animation shows the partitions moving:
+
+![Iterative proportional fitting for the Hair × Eye × Sex data and the model of no three-way interaction, as the pressure model. From the ggmosaic2 pressure-model vignette.](https://friendly.github.io/ggmosaic2/articles/fig/ipf-hec.gif){width="70%" fig-align="center"}
+
+There is a difference between this animation and the ones for springs. The springs animations
+are a **physical simulation**: the rod or the network moves under the forces, step by step, and
+comes to rest at the same answer that `lm()` or `cmdscale()` gives. But no one actually computes a
+regression that way. In the IPF animation, each frame **is** a step of the algorithm, as `loglin()`
+runs it. So here "fitting is a physical system coming to rest" is not only a way of looking at
+the answer. It is how the answer is computed.
 
 ## None of this is new
 
-<!-- Notes: history, short. Links rather than detail.
-- Donkin (1844), Newcomb (1873): mechanical analogies for least squares.
-- The 1930s curve-fitting machines (Gaines).
-- Varignon (1687) and the Weber problem.
-- Farebrother (1987): springs vs strings, L2 vs L1. Farebrother (1988): mechanics and ML.
-  Farebrother (2002): Visualizing Statistical Models and Concepts.
-- Sall (1991), Friendly (1995): the gas model.
-- What's new here: the models are drawable in a standard graphics system, they animate, and
-  many problems fit one framework.
--->
+Physical models of least squares are almost as old as least squares itself.
+Farebrother [-@Farebrother1999a] traces the idea back to Gauss's *Theoria Motus*
+[-@Gauss-1809theoria].
+
+* **Donkin** [-@Donkin-1844] wrote the mean as a balance of forces. An observation $x_0$ with
+  weight $g$ pulls on the estimate $\tilde{x}$ with force proportional to $g \, (\tilde{x} - x_0)$,
+  and at equilibrium these forces sum to zero.
+* **Newcomb** [@Newcomb-1873a; @Newcomb-1873b] did the same for a straight line fitted to
+  astronomical observations. His rigid rod is pulled toward each point with a force proportional to
+  the weight of the observation times its distance from the rod. That has two modern ideas in it:
+  weighted least squares, and _influence_, since points far from the centroid turn the rod more.
+* **Gaines and Palfrey** [-@GainesPalfrey:1932] built a working curve-fitting machine with springs.
+  It fitted $y = A e^{-kx}$ to the monthly milk yields of dairy cows: set eleven stops at the
+  observed values, and the machine showed the fitted $A$ and $k$.
+* **Varignon's frame**, from the late 1600s, is strings through holes in a table, tied in a knot
+  and pulled by hanging weights. The knot finds the spatial median. In operations research this is
+  the Weber problem, the location of a factory (Weber, 1909), and Weiszfeld's
+  [-@Weiszfeld:1937] algorithm for it is the same reweighting as IRLS.
+* **Farebrother** has written about mechanical models of estimation several times. His 1987
+  paper [@Farebrother:87] is springs versus strings, $L_2$ versus $L_1$: the direct precedent for
+  [Use strings, not springs](#use-strings). Another paper [@Farebrother:88] reads maximum
+  likelihood as classical mechanics, and his book *Visualizing Statistical Models and Concepts*
+  [@Farebrother:02] collects many of these pictures.
+* For counts, **John Sall** [-@Sall:91b] proposed the gas model, and I worked it out for loglinear
+  models and mosaic displays [@Friendly:95].
+
+## What is new here?
+
+If the ideas are old, what is new? I think three things, and the third is the one I like best.
+
+**The models can be drawn.** Donkin and Newcomb described their models in words. Gaines and Palfrey
+built theirs in a machine shop, and Farebrother drew his by hand. In ggsprings, a spring is a
+ggplot2 geom, so a physical model is just another layer on an ordinary plot of the data. The things
+that matter physically, such as stretch and stiffness, can be mapped to aesthetics like any other
+variable, and groups and facets come for free. In ggmosaic2, the gas model is a mosaic plot with
+`area = "expected"` and `jitter = TRUE`.
+
+**The models move.** A static picture shows where the system comes to rest. An animation shows it
+getting there: the regression line rocking into place, the PCA line turning, the map of European
+cities sorting itself out, the partitions of a mosaic sliding at each IPF step. For teaching, the
+motion is often what makes the idea click. And for IPF the motion is the algorithm.
+
+**Many problems, one framework.** Each of the older models was made for one problem. Put them
+together and they are one idea: _a statistical estimate is where a physical system comes to rest_.
+The fitting criterion is the potential energy, the estimating equations are the balance of forces,
+and an algorithm is the system moving toward rest. Then a new problem asks a simple question: what
+should connect the data to the estimate? Springs give least squares, stiffness gives weights,
+strings give the median and LAD, springs that give way give Huber's estimator, a network of springs
+gives MDS. And when there are no distances at all, a gas gives maximum likelihood for counts. That
+is what the table [above](#the-table-at-the-center) sums up.
+
+The software is open, too. Anyone can take the code for one of these figures and change the
+connector, the data or the model, and see what happens.
 
 ## Where the analogy breaks
 
