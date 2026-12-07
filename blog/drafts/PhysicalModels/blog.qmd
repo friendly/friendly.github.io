@@ -87,7 +87,7 @@ The idea connecting them is one sentence: **a statistical estimate is where a ph
 comes to rest.** The fitting criterion is the system's **potential energy**, the estimating
 equations say its **forces balance**, and an algorithm is the system moving toward rest.
 
-## Just connect them with springs
+## Just connect them with springs {.dropcap}
 
 <!-- Notes:
 - Hooke's law: force proportional to stretch; energy = (1/2) k e^2. Sum of energies = residual
@@ -270,7 +270,7 @@ ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
 - Aside, maybe a footnote: "Drawing Springs" article, how to draw a coil.
 -->
 
-## Animate Me: Watching it settle
+## Animate Me: Watching it settle {.dropcap}
 
 A big payoff of implementing a physical model for statistical estimation is that once
 you can draw the system, it's not much more work to be able to animate that in
@@ -289,7 +289,7 @@ than from any formula: the points far out in $x$ have long lever arms.
 - Tie to "How Big": the rod's equilibrium is a balance, and the energy at rest is the RSS.
 -->
 
-## More springs: other problems, same picture
+## More springs: other problems, same picture {.dropcap}
 
 Once the mean and the regression line work, a recipe suggests itself. Write the quantity you
 minimize as a sum of squares. Read each square as the energy of a spring, $\tfrac12 k e^2$. Then
@@ -377,7 +377,7 @@ diagrams are drawn. They are the same machine.
   ggsprings mds-springs.Rmd).
 -->
 
-## $L_1$ Estimation: Use strings, not springs! {#use-strings}
+## $L_1$ Estimation: Use strings, not springs! {#use-strings .dropcap}
 
 Least squares has a well-known weakness: a spring pulls harder the farther it is stretched, so a
 single wild observation can drag the whole fit toward itself. The classical alternative is to
@@ -467,7 +467,7 @@ for it is the same re-stiffening idea as IRLS.
 | Spatial median | Varignon's frame | The Weber problem |
 | Loglinear models | Gas pressure | IPF; G² as energy |
 
-## Hey, what about counts?
+## Hey, what about counts? {.dropcap}
 
 All of this works because the data have _distances_: a residual, $y_i - \hat{y}_i$, is a length,
 and a spring can be stretched by it. Categorical data have none. A table of counts, say hair color
@@ -625,7 +625,7 @@ regression that way. In the IPF animation, each frame **is** a step of the algor
 runs it. So here "fitting is a physical system coming to rest" is not only a way of looking at
 the answer. It is how the answer is computed.
 
-## None of this is new
+## None of this is new {.dropcap}
 
 Physical models of least squares are almost as old as least squares itself.
 Farebrother [-@Farebrother1999a] traces the idea back to Gauss's *Theoria Motus*
@@ -653,16 +653,17 @@ Farebrother [-@Farebrother1999a] traces the idea back to Gauss's *Theoria Motus*
 * For counts, **John Sall** [-@Sall:91b] proposed the gas model, and I worked it out for loglinear
   models and mosaic displays [@Friendly:95].
 
-## What is new here?
+## What is new here? {.dropcap}
 
 If the ideas are old, what is new? I think three things, and the third is the one I like best.
 
 **The models can be drawn.** Donkin and Newcomb described their models in words. Gaines and Palfrey
-built theirs in a machine shop, and Farebrother drew his by hand. In ggsprings, a spring is a
+built theirs in a machine shop, and Farebrother drew his by hand. In `ggsprings`, a spring is a
 ggplot2 geom, so a physical model is just another layer on an ordinary plot of the data. The things
 that matter physically, such as stretch and stiffness, can be mapped to aesthetics like any other
-variable, and groups and facets come for free. In ggmosaic2, the gas model is a mosaic plot with
-`area = "expected"` and `jitter = TRUE`.
+variable, and groups and facets come for free. In `ggmosaic2`, the gas model is a mosaic plot with
+`area = "expected"` and `jitter = TRUE`. That was the most challenging problem in implementing
+this, to give a reasonably accurate picture of the physics.
 
 **The models move.** A static picture shows where the system comes to rest. An animation shows it
 getting there: the regression line rocking into place, the PCA line turning, the map of European
@@ -679,18 +680,77 @@ gives MDS. And when there are no distances at all, a gas gives maximum likelihoo
 is what the table [above](#the-table-at-the-center) sums up.
 
 The software is open, too. Anyone can take the code for one of these figures and change the
-connector, the data or the model, and see what happens.
+connector, the data or the model, and see what happens. Or even better: extend these ideas to related
+situations; make the figures produced by `ggsprings` and `ggmosaic2` prettier in some respect.
 
-## Where the analogy breaks
+## Where the analogy breaks {.dropcap}
 
-<!-- Notes:
-- Local minima: a spring network can settle in the wrong place (MDS from a bad start).
-- A LAD line need not be unique; strings can balance over a whole range.
-- Non-metric MDS has no rest lengths to give the springs.
-- Negative weights, or a likelihood that isn't an energy?
--->
+An analogy is a model too. It is useful where it holds, and where it breaks it usually points to
+something real about the statistical method.
 
+**It finds _a_ rest, not always _the_ rest.** For least squares, LAD and loglinear models, the
+energy has a **single** lowest point, like a ball in a bowl. Wherever the system starts, it settles in
+the same place. The stress of MDS is more like a hilly landscape, with many dips. A spring network
+can come to rest in one of them, with part of the map folded over or flipped, and no spring
+pulling hard enough to get it out. The physical fix is the statistical one: start near the answer
+(`MASS::isoMDS()` starts from classical scaling), or shake the system and let it settle again.
+
+**Sometimes it can rest anywhere in a range.** Strings pull with the same force near or far. Hang
+the median rod from strings at 1, 3, 9 and 11: anywhere between 3 and 9, two strings pull each way,
+so the rod can stop anywhere in that range. The median of an even number of observations is not
+unique, and neither is the LAD line in general; the convention of averaging the middle two is our
+choice, not the strings'. Springs don't do this, because their pull always grows as the rod moves
+away. The exception is when the data can't pin the rod down: if every point has the same $x$, the
+regression rod can turn freely about the mean. That is the physical picture of collinearity, a
+model that the data cannot identify.
+
+**The motion shows how, but not everything in it is data.** Watching the system settle adds a lot
+to understanding a fit: which points pull hardest, how the intercept and slope find their places,
+which cities in the MDS map fight each other. But some of what you see comes from choices made in
+the simulation, not from the data: the masses, the damping, and the size of a time step. The
+speed of the motion, and how much the rod overshoots and wobbles, are of this kind, so don't read
+too much into them. IPF is the best case. There every frame is a step of the algorithm itself, so
+we get to watch how IPF actually works: one margin at a time, and the energy going down at every
+step.
+
+**Physics gives the estimate, not its uncertainty.** This is the most important point, and it is
+where the analogy bends rather than breaks. A physical system knows only the data in front of it.
+It doesn't know these are a sample, or how a new sample would differ, so a rest position by itself
+says nothing about how much to trust it.
+
+But the shape of the energy around the rest position says a lot. Try pushing the regression rod
+away from where it rests. To slide it up or down, you work against all $n$ springs at once. To turn
+it, you work against springs whose pull is multiplied by their lever arms, so the resistance to
+turning is $\sum (x_i - \bar{x})^2$. Those two stiffnesses are exactly what appear in the
+denominators of the variances,
+
+$$
+\text{Var}(\bar{y}) = \frac{\sigma^2}{n} , \qquad
+\text{Var}(\hat{b}) = \frac{\sigma^2}{\sum (x_i - \bar{x})^2} .
+$$
+
+A rod held by many springs, spread far apart in $x$, is hard to move: a precise estimate. A rod
+held by a few springs bunched together is easy to turn: a slope we can't pin down. In general, the
+stiffness of the system at rest is the curvature of the energy, and for a likelihood that curvature
+is the Fisher information, the inverse of the variance. That holds for the gas model as well:
+the deeper and steeper the energy well around the fitted partitions, the more precise the fit.
+
+The other ingredient, $\sigma^2$, is in the picture too. It is how stretched the springs still are
+at rest: the energy left over, $\sum e_i^2$, divided by the residual degrees of freedom. Counts have no
+separate $\sigma^2$, because the variance of a count is fixed by its mean; there, the $G^2$ left in
+the partitions measures how badly the model fits instead.
+
+What physics does not give is the step from there to a confidence interval or a $p$-value. That
+$G^2$ has a $\chi^2$ distribution, how many degrees of freedom it has, why we divide by $n - p$
+and not $n$: these come from probability, from thinking about the samples we didn't get. Springs and
+gas can show you how hard the data hold an estimate in place. They can't tell you how surprised to
+be.
+
+<!--
 ## What's next
+ Doesn't belong in the blog, but rather in notes about how to turn this into a submission for
+ JDSSV
+-->
 
 <!-- Notes: a JDSSV article (online, so animations work); an IRLS animation; teaching uses.
      Ask readers for other statistical ideas with a physical model. -->

@@ -325,7 +325,6 @@ window.Quarto = {
   <li><a href="#none-of-this-is-new" id="toc-none-of-this-is-new" class="nav-link" data-scroll-target="#none-of-this-is-new">None of this is new</a></li>
   <li><a href="#what-is-new-here" id="toc-what-is-new-here" class="nav-link" data-scroll-target="#what-is-new-here">What is new here?</a></li>
   <li><a href="#where-the-analogy-breaks" id="toc-where-the-analogy-breaks" class="nav-link" data-scroll-target="#where-the-analogy-breaks">Where the analogy breaks</a></li>
-  <li><a href="#whats-next" id="toc-whats-next" class="nav-link" data-scroll-target="#whats-next">What’s next</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
@@ -384,7 +383,7 @@ window.Quarto = {
 <h2 class="dropcap anchored" data-anchor-id="introduction">Introduction</h2>
 <p>Some ideas in statistics are easiest to understand as algebra, some as geometry, and some as a graph. In <a href="https://friendly.github.io/blog/posts/2026-11-How-big/">How Big Is My Matrix?</a> I went back and forth among those three. This post is about a fourth way, older than any of them as a way of <em>thinking about</em> but also <em>doing</em> statistics: build a physical model, analogous to the statistical problem, and let that system find your answer.</p>
 <p>Here is the idea at its simplest. To find the mean of some numbers, mark them on a rod, attach each one by a spring to a sliding ring, and let go. The ring comes to rest where the springs’ pulls balance, and that is the mean. Replace the ring with a pivoting bar, and the bar settles on the least squares regression line. Nobody solves the normal equations. <strong>The springs do the work</strong>.</p>
-<div id="fig-mean-springs" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two panels. Five red points at 2, 3, 5, 9 and 11 on a horizontal grey rod, each joined by a blue zigzag spring to a ring on a second rod below. In (a) the ring is held at 9 and a red arrow labelled net pull points left. In (b) the ring rests at 6, labelled mean = (2 + 3 + 5 + 9 + 11) / 5 = 6.">
+<div id="fig-mean-springs" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels. Five red points at 2, 3, 5, 9 and 11 on a horizontal grey rod, each joined by a blue zigzag spring to a ring on a second rod below. In (a) the ring is held at 9 and a red arrow labelled net pull points left. In (b) the ring rests at 6, labelled mean = (2 + 3 + 5 + 9 + 11) / 5 = 6." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-mean-springs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="figures/mean-springs.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="Two panels. Five red points at 2, 3, 5, 9 and 11 on a horizontal grey rod, each joined by a blue zigzag spring to a ring on a second rod below. In (a) the ring is held at 9 and a red arrow labelled net pull points left. In (b) the ring rests at 6, labelled mean = (2 + 3 + 5 + 9 + 11) / 5 = 6.">
@@ -419,8 +418,8 @@ Figure&nbsp;1: The mean by springs. Each number on the upper rod is joined by a 
 <p>The idea connecting them is one sentence: <strong>a statistical estimate is where a physical system comes to rest.</strong> The fitting criterion is the system’s <strong>potential energy</strong>, the estimating equations say its <strong>forces balance</strong>, and an algorithm is the system moving toward rest.</p>
 </section>
 </section>
-<section id="just-connect-them-with-springs" class="level2">
-<h2 class="anchored" data-anchor-id="just-connect-them-with-springs">Just connect them with springs</h2>
+<section id="just-connect-them-with-springs" class="level2 dropcap">
+<h2 class="dropcap anchored" data-anchor-id="just-connect-them-with-springs">Just connect them with springs</h2>
 <!-- Notes:
 - Hooke's law: force proportional to stretch; energy = (1/2) k e^2. Sum of energies = residual
   sum of squares, so minimum energy = least squares.
@@ -593,8 +592,8 @@ Figure&nbsp;6: Groups come for free. Mapping <code>colour</code> to the number o
 -->
 </section>
 </section>
-<section id="animate-me-watching-it-settle" class="level2">
-<h2 class="anchored" data-anchor-id="animate-me-watching-it-settle">Animate Me: Watching it settle</h2>
+<section id="animate-me-watching-it-settle" class="level2 dropcap">
+<h2 class="dropcap anchored" data-anchor-id="animate-me-watching-it-settle">Animate Me: Watching it settle</h2>
 <p>A big payoff of implementing a physical model for statistical estimation is that once you can draw the system, it’s not much more work to be able to animate that in a sequence of frames that start with the observed data and the statistical model and let them go until the the forces balance. The first time I saw the regression bar swing, overshoot and settle, I understood leverage better than from any formula: the points far out in <span class="math inline">\(x\)</span> have long lever arms.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -610,8 +609,8 @@ Figure&nbsp;6: Groups come for free. Mapping <code>colour</code> to the number o
 - Tie to "How Big": the rod's equilibrium is a balance, and the energy at rest is the RSS.
 -->
 </section>
-<section id="more-springs-other-problems-same-picture" class="level2">
-<h2 class="anchored" data-anchor-id="more-springs-other-problems-same-picture">More springs: other problems, same picture</h2>
+<section id="more-springs-other-problems-same-picture" class="level2 dropcap">
+<h2 class="dropcap anchored" data-anchor-id="more-springs-other-problems-same-picture">More springs: other problems, same picture</h2>
 <p>Once the mean and the regression line work, a recipe suggests itself. Write the quantity you minimize as a sum of squares. Read each square as the energy of a spring, <span class="math inline">\(\tfrac12 k e^2\)</span>. Then ask what physical system has that energy. Many familiar methods fall out with hardly any change to the picture.</p>
 <p><strong>Weighted least squares.</strong> Give each spring its own stiffness, <span class="math inline">\(k_i = w_i\)</span>. A stiff spring is costly to stretch, so the line comes to rest closer to the points with large weights. The force and torque balances become the weighted normal equations. Simon Newcomb <span class="citation" data-cites="Newcomb-1873a Newcomb-1873b">(<a href="#ref-Newcomb-1873a" role="doc-biblioref">1873a</a>, <a href="#ref-Newcomb-1873b" role="doc-biblioref">1873b</a>)</span> described a rigid rod “attracted by each of the points with a force proportional to the weight of the corresponding observation multiplied by the distance of the point to the rod”.</p>
 <p><strong>Principal components.</strong> Attach the springs <em>perpendicular</em> to the bar, not vertically, and let the bar pivot about the centroid. Now it settles along the first principal component, the direction that makes the perpendicular distances smallest. Put this next to the regression animation and you see the difference between the two methods: regression measures the misfit in <span class="math inline">\(y\)</span> only, PCA in both directions at once.</p>
@@ -657,8 +656,8 @@ Figure&nbsp;6: Groups come for free. Mapping <code>colour</code> to the number o
 -->
 </section>
 </section>
-<section id="use-strings" class="level2">
-<h2 class="anchored" data-anchor-id="use-strings"><span class="math inline">\(L_1\)</span> Estimation: Use strings, not springs!</h2>
+<section id="use-strings" class="level2 dropcap">
+<h2 class="dropcap anchored" data-anchor-id="use-strings"><span class="math inline">\(L_1\)</span> Estimation: Use strings, not springs!</h2>
 <p>Least squares has a well-known weakness: a spring pulls harder the farther it is stretched, so a single wild observation can drag the whole fit toward itself. The classical alternative is to minimize the sum of the <em>absolute</em> residuals, <span class="math inline">\(\sum |e_i|\)</span>, instead of their squares: least absolute deviations (LAD), or <span class="math inline">\(L_1\)</span> estimation. For a single variable, the answer is the median.</p>
 <p>LAD is actually <em>older</em> than least squares. In 1757 Roger Boscovich used it to fit a line to five measurements of the length of a degree of latitude, to find the shape of the earth. But it had no formula to solve, and when Legendre (1805) and Gauss (1809) published least squares, with linear equations that anyone could solve, it took over <span class="citation" data-cites="Stigler:1986">(<a href="#ref-Stigler:1986" role="doc-biblioref">Stigler 1986</a>)</span>.</p>
 <p>What physical connector has energy <span class="math inline">\(|e|\)</span>? Its pull would have to be the <em>same</em> near or far, always toward the observation. A spring can’t do that, but a string can. Tie a string to the fitted point, run it through a small ring fixed at the observation, over a pulley, and hang a weight from the end. The tension in the string is just the weight, wherever the fitted point is, and the string always pulls toward the ring. As the fitted point moves a distance <span class="math inline">\(|e|\)</span> away from the ring, it lifts the weight by <span class="math inline">\(|e|\)</span>, so the energy stored is proportional to <span class="math inline">\(|e|\)</span>. Farebrother <span class="citation" data-cites="Farebrother:87">(<a href="#ref-Farebrother:87" role="doc-biblioref">1987</a>)</span> described mechanical models for both the <span class="math inline">\(L_1\)</span> and <span class="math inline">\(L_2\)</span> problems.</p>
@@ -772,8 +771,8 @@ Figure&nbsp;6: Groups come for free. Mapping <code>colour</code> to the number o
 </tbody>
 </table>
 </section>
-<section id="hey-what-about-counts" class="level2">
-<h2 class="anchored" data-anchor-id="hey-what-about-counts">Hey, what about counts?</h2>
+<section id="hey-what-about-counts" class="level2 dropcap">
+<h2 class="dropcap anchored" data-anchor-id="hey-what-about-counts">Hey, what about counts?</h2>
 <p>All of this works because the data have <em>distances</em>: a residual, <span class="math inline">\(y_i - \hat{y}_i\)</span>, is a length, and a spring can be stretched by it. Categorical data have none. A table of counts, say hair color by eye color for 592 students (R’s <code>HairEyeColor</code>), only says how many people fall in each cell. There is nothing to stretch. Is there a physical model for this kind of data?</p>
 <p>John Sall <span class="citation" data-cites="Sall:91b">(<a href="#ref-Sall:91b" role="doc-biblioref">1991</a>)</span> suggested one, and I worked it out for loglinear models and mosaic displays <span class="citation" data-cites="Friendly:95 Friendly:97">(<a href="#ref-Friendly:95" role="doc-biblioref">Friendly 1995</a>, <a href="#ref-Friendly:97" role="doc-biblioref">1998</a>)</span>. Instead of springs, use a <strong>gas</strong>. Think of each observation as a molecule of an ideal gas, and each cell of the table as a chamber the molecules are packed into.</p>
 <p>Take the 71 people with red hair. Put them in a cylinder of height 1, closed by a piston. A chamber of height 1 stands for probability 1, and there the gas is at ambient pressure, pushing on nothing. If the probability of red hair is <span class="math inline">\(p\)</span>, the same 71 molecules are squeezed into a chamber of height <span class="math inline">\(p\)</span>. By Boyle’s law (pressure × volume is constant), the pressure goes up as <span class="math inline">\(1/p\)</span>. And pressure is something we can <em>see</em>: it is the <strong>density of the observations</strong>, the number of points per unit of area.</p>
@@ -904,8 +903,8 @@ Figure&nbsp;8: IPF for independence of hair and eye color, as the pressure model
 <p>There is a difference between this animation and the ones for springs. The springs animations are a <strong>physical simulation</strong>: the rod or the network moves under the forces, step by step, and comes to rest at the same answer that <code>lm()</code> or <code>cmdscale()</code> gives. But no one actually computes a regression that way. In the IPF animation, each frame <strong>is</strong> a step of the algorithm, as <code>loglin()</code> runs it. So here “fitting is a physical system coming to rest” is not only a way of looking at the answer. It is how the answer is computed.</p>
 </section>
 </section>
-<section id="none-of-this-is-new" class="level2">
-<h2 class="anchored" data-anchor-id="none-of-this-is-new">None of this is new</h2>
+<section id="none-of-this-is-new" class="level2 dropcap">
+<h2 class="dropcap anchored" data-anchor-id="none-of-this-is-new">None of this is new</h2>
 <p>Physical models of least squares are almost as old as least squares itself. Farebrother <span class="citation" data-cites="Farebrother1999a">(<a href="#ref-Farebrother1999a" role="doc-biblioref">1999</a>)</span> traces the idea back to Gauss’s <em>Theoria Motus</em> <span class="citation" data-cites="Gauss-1809theoria">(<a href="#ref-Gauss-1809theoria" role="doc-biblioref">1809</a>)</span>.</p>
 <ul>
 <li><strong>Donkin</strong> <span class="citation" data-cites="Donkin-1844">(<a href="#ref-Donkin-1844" role="doc-biblioref">1844</a>)</span> wrote the mean as a balance of forces. An observation <span class="math inline">\(x_0\)</span> with weight <span class="math inline">\(g\)</span> pulls on the estimate <span class="math inline">\(\tilde{x}\)</span> with force proportional to <span class="math inline">\(g \, (\tilde{x} - x_0)\)</span>, and at equilibrium these forces sum to zero.</li>
@@ -916,25 +915,34 @@ Figure&nbsp;8: IPF for independence of hair and eye color, as the pressure model
 <li>For counts, <strong>John Sall</strong> <span class="citation" data-cites="Sall:91b">(<a href="#ref-Sall:91b" role="doc-biblioref">1991</a>)</span> proposed the gas model, and I worked it out for loglinear models and mosaic displays <span class="citation" data-cites="Friendly:95">(<a href="#ref-Friendly:95" role="doc-biblioref">Friendly 1995</a>)</span>.</li>
 </ul>
 </section>
-<section id="what-is-new-here" class="level2">
-<h2 class="anchored" data-anchor-id="what-is-new-here">What is new here?</h2>
+<section id="what-is-new-here" class="level2 dropcap">
+<h2 class="dropcap anchored" data-anchor-id="what-is-new-here">What is new here?</h2>
 <p>If the ideas are old, what is new? I think three things, and the third is the one I like best.</p>
-<p><strong>The models can be drawn.</strong> Donkin and Newcomb described their models in words. Gaines and Palfrey built theirs in a machine shop, and Farebrother drew his by hand. In ggsprings, a spring is a ggplot2 geom, so a physical model is just another layer on an ordinary plot of the data. The things that matter physically, such as stretch and stiffness, can be mapped to aesthetics like any other variable, and groups and facets come for free. In ggmosaic2, the gas model is a mosaic plot with <code>area = "expected"</code> and <code>jitter = TRUE</code>.</p>
+<p><strong>The models can be drawn.</strong> Donkin and Newcomb described their models in words. Gaines and Palfrey built theirs in a machine shop, and Farebrother drew his by hand. In <code>ggsprings</code>, a spring is a ggplot2 geom, so a physical model is just another layer on an ordinary plot of the data. The things that matter physically, such as stretch and stiffness, can be mapped to aesthetics like any other variable, and groups and facets come for free. In <code>ggmosaic2</code>, the gas model is a mosaic plot with <code>area = "expected"</code> and <code>jitter = TRUE</code>. That was the most challenging problem in implementing this, to give a reasonably accurate picture of the physics.</p>
 <p><strong>The models move.</strong> A static picture shows where the system comes to rest. An animation shows it getting there: the regression line rocking into place, the PCA line turning, the map of European cities sorting itself out, the partitions of a mosaic sliding at each IPF step. For teaching, the motion is often what makes the idea click. And for IPF the motion is the algorithm.</p>
 <p><strong>Many problems, one framework.</strong> Each of the older models was made for one problem. Put them together and they are one idea: <em>a statistical estimate is where a physical system comes to rest</em>. The fitting criterion is the potential energy, the estimating equations are the balance of forces, and an algorithm is the system moving toward rest. Then a new problem asks a simple question: what should connect the data to the estimate? Springs give least squares, stiffness gives weights, strings give the median and LAD, springs that give way give Huber’s estimator, a network of springs gives MDS. And when there are no distances at all, a gas gives maximum likelihood for counts. That is what the table <a href="#the-table-at-the-center">above</a> sums up.</p>
-<p>The software is open, too. Anyone can take the code for one of these figures and change the connector, the data or the model, and see what happens.</p>
+<p>The software is open, too. Anyone can take the code for one of these figures and change the connector, the data or the model, and see what happens. Or even better: extend these ideas to related situations; make the figures produced by <code>ggsprings</code> and <code>ggmosaic2</code> prettier in some respect.</p>
 </section>
-<section id="where-the-analogy-breaks" class="level2">
-<h2 class="anchored" data-anchor-id="where-the-analogy-breaks">Where the analogy breaks</h2>
-<!-- Notes:
-- Local minima: a spring network can settle in the wrong place (MDS from a bad start).
-- A LAD line need not be unique; strings can balance over a whole range.
-- Non-metric MDS has no rest lengths to give the springs.
-- Negative weights, or a likelihood that isn't an energy?
+<section id="where-the-analogy-breaks" class="level2 dropcap">
+<h2 class="dropcap anchored" data-anchor-id="where-the-analogy-breaks">Where the analogy breaks</h2>
+<p>An analogy is a model too. It is useful where it holds, and where it breaks it usually points to something real about the statistical method.</p>
+<p><strong>It finds <em>a</em> rest, not always <em>the</em> rest.</strong> For least squares, LAD and loglinear models, the energy has a <strong>single</strong> lowest point, like a ball in a bowl. Wherever the system starts, it settles in the same place. The stress of MDS is more like a hilly landscape, with many dips. A spring network can come to rest in one of them, with part of the map folded over or flipped, and no spring pulling hard enough to get it out. The physical fix is the statistical one: start near the answer (<code>MASS::isoMDS()</code> starts from classical scaling), or shake the system and let it settle again.</p>
+<p><strong>Sometimes it can rest anywhere in a range.</strong> Strings pull with the same force near or far. Hang the median rod from strings at 1, 3, 9 and 11: anywhere between 3 and 9, two strings pull each way, so the rod can stop anywhere in that range. The median of an even number of observations is not unique, and neither is the LAD line in general; the convention of averaging the middle two is our choice, not the strings’. Springs don’t do this, because their pull always grows as the rod moves away. The exception is when the data can’t pin the rod down: if every point has the same <span class="math inline">\(x\)</span>, the regression rod can turn freely about the mean. That is the physical picture of collinearity, a model that the data cannot identify.</p>
+<p><strong>The motion shows how, but not everything in it is data.</strong> Watching the system settle adds a lot to understanding a fit: which points pull hardest, how the intercept and slope find their places, which cities in the MDS map fight each other. But some of what you see comes from choices made in the simulation, not from the data: the masses, the damping, and the size of a time step. The speed of the motion, and how much the rod overshoots and wobbles, are of this kind, so don’t read too much into them. IPF is the best case. There every frame is a step of the algorithm itself, so we get to watch how IPF actually works: one margin at a time, and the energy going down at every step.</p>
+<p><strong>Physics gives the estimate, not its uncertainty.</strong> This is the most important point, and it is where the analogy bends rather than breaks. A physical system knows only the data in front of it. It doesn’t know these are a sample, or how a new sample would differ, so a rest position by itself says nothing about how much to trust it.</p>
+<p>But the shape of the energy around the rest position says a lot. Try pushing the regression rod away from where it rests. To slide it up or down, you work against all <span class="math inline">\(n\)</span> springs at once. To turn it, you work against springs whose pull is multiplied by their lever arms, so the resistance to turning is <span class="math inline">\(\sum (x_i - \bar{x})^2\)</span>. Those two stiffnesses are exactly what appear in the denominators of the variances,</p>
+<p><span class="math display">\[
+\text{Var}(\bar{y}) = \frac{\sigma^2}{n} , \qquad
+\text{Var}(\hat{b}) = \frac{\sigma^2}{\sum (x_i - \bar{x})^2} .
+\]</span></p>
+<p>A rod held by many springs, spread far apart in <span class="math inline">\(x\)</span>, is hard to move: a precise estimate. A rod held by a few springs bunched together is easy to turn: a slope we can’t pin down. In general, the stiffness of the system at rest is the curvature of the energy, and for a likelihood that curvature is the Fisher information, the inverse of the variance. That holds for the gas model as well: the deeper and steeper the energy well around the fitted partitions, the more precise the fit.</p>
+<p>The other ingredient, <span class="math inline">\(\sigma^2\)</span>, is in the picture too. It is how stretched the springs still are at rest: the energy left over, <span class="math inline">\(\sum e_i^2\)</span>, divided by the residual degrees of freedom. Counts have no separate <span class="math inline">\(\sigma^2\)</span>, because the variance of a count is fixed by its mean; there, the <span class="math inline">\(G^2\)</span> left in the partitions measures how badly the model fits instead.</p>
+<p>What physics does not give is the step from there to a confidence interval or a <span class="math inline">\(p\)</span>-value. That <span class="math inline">\(G^2\)</span> has a <span class="math inline">\(\chi^2\)</span> distribution, how many degrees of freedom it has, why we divide by <span class="math inline">\(n - p\)</span> and not <span class="math inline">\(n\)</span>: these come from probability, from thinking about the samples we didn’t get. Springs and gas can show you how hard the data hold an estimate in place. They can’t tell you how surprised to be.</p>
+<!--
+## What's next
+ Doesn't belong in the blog, but rather in notes about how to turn this into a submission for
+ JDSSV
 -->
-</section>
-<section id="whats-next" class="level2">
-<h2 class="anchored" data-anchor-id="whats-next">What’s next</h2>
 <!-- Notes: a JDSSV article (online, so animations work); an IRLS animation; teaching uses.
      Ask readers for other statistical ideas with a physical model. -->
 </section>
