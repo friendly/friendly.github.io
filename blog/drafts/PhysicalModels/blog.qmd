@@ -270,7 +270,7 @@ ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
 - Aside, maybe a footnote: "Drawing Springs" article, how to draw a coil.
 -->
 
-## Animate Me: Watching it settle {.dropcap}
+## Animate Me: watching it settle {.dropcap}
 
 A big payoff of implementing a physical model for statistical estimation is that once
 you can draw the system, it's not much more work to be able to animate that in
@@ -378,7 +378,7 @@ diagrams are drawn. They are the same machine.
   ggsprings mds-springs.Rmd).
 -->
 
-## $L_1$ Estimation: Use strings, not springs! {#use-strings .dropcap}
+## $L_1$ estimation: use strings, not springs! {#use-strings .dropcap}
 
 Least squares has a well-known weakness: a spring pulls harder the farther it is stretched, so a
 single wild observation can drag the whole fit toward itself. The classical alternative is to
@@ -533,7 +533,7 @@ those in your model. Let pressure and energy do their work. Bingo! You get the a
   expects.
 -->
 
-### Fitting as a physical process: Animating IPF (`stats::loglin()`)
+### Fitting as a physical process: animating IPF (`stats::loglin()`)
 
 So far I have just put the partitions where a model says they go. But how does a program find
 those places? For loglinear models the standard answer is **iterative proportional fitting** (IPF),

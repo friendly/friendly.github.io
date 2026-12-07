@@ -311,15 +311,15 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#springs-in-the-grammar-of-graphics" id="toc-springs-in-the-grammar-of-graphics" class="nav-link" data-scroll-target="#springs-in-the-grammar-of-graphics">Springs in the grammar of graphics</a></li>
   </ul></li>
-  <li><a href="#animate-me-watching-it-settle" id="toc-animate-me-watching-it-settle" class="nav-link" data-scroll-target="#animate-me-watching-it-settle">Animate Me: Watching it settle</a></li>
+  <li><a href="#animate-me-watching-it-settle" id="toc-animate-me-watching-it-settle" class="nav-link" data-scroll-target="#animate-me-watching-it-settle">Animate Me: watching it settle</a></li>
   <li><a href="#more-springs-other-problems-same-picture" id="toc-more-springs-other-problems-same-picture" class="nav-link" data-scroll-target="#more-springs-other-problems-same-picture">More springs: other problems, same picture</a>
   <ul class="collapse">
   <li><a href="#a-network-of-springs-multidimensional-scaling" id="toc-a-network-of-springs-multidimensional-scaling" class="nav-link" data-scroll-target="#a-network-of-springs-multidimensional-scaling">A network of springs: multidimensional scaling</a></li>
   </ul></li>
-  <li><a href="#use-strings" id="toc-use-strings" class="nav-link" data-scroll-target="#use-strings"><span class="math inline">\(L_1\)</span> Estimation: Use strings, not springs!</a></li>
+  <li><a href="#use-strings" id="toc-use-strings" class="nav-link" data-scroll-target="#use-strings"><span class="math inline">\(L_1\)</span> estimation: use strings, not springs!</a></li>
   <li><a href="#hey-what-about-counts" id="toc-hey-what-about-counts" class="nav-link" data-scroll-target="#hey-what-about-counts">Hey, what about counts?</a>
   <ul class="collapse">
-  <li><a href="#fitting-as-a-physical-process-animating-ipf-statsloglin" id="toc-fitting-as-a-physical-process-animating-ipf-statsloglin" class="nav-link" data-scroll-target="#fitting-as-a-physical-process-animating-ipf-statsloglin">Fitting as a physical process: Animating IPF (<code>stats::loglin()</code>)</a></li>
+  <li><a href="#fitting-as-a-physical-process-animating-ipf-statsloglin" id="toc-fitting-as-a-physical-process-animating-ipf-statsloglin" class="nav-link" data-scroll-target="#fitting-as-a-physical-process-animating-ipf-statsloglin">Fitting as a physical process: animating IPF (<code>stats::loglin()</code>)</a></li>
   </ul></li>
   <li><a href="#the-table-at-the-center" id="toc-the-table-at-the-center" class="nav-link" data-scroll-target="#the-table-at-the-center">The table at the center</a></li>
   <li><a href="#none-of-this-is-new" id="toc-none-of-this-is-new" class="nav-link" data-scroll-target="#none-of-this-is-new">None of this is new</a></li>
@@ -593,7 +593,7 @@ Figure&nbsp;6: Groups come for free. Mapping <code>colour</code> to the number o
 </section>
 </section>
 <section id="animate-me-watching-it-settle" class="level2 dropcap">
-<h2 class="dropcap anchored" data-anchor-id="animate-me-watching-it-settle">Animate Me: Watching it settle</h2>
+<h2 class="dropcap anchored" data-anchor-id="animate-me-watching-it-settle">Animate Me: watching it settle</h2>
 <p>A big payoff of implementing a physical model for statistical estimation is that once you can draw the system, it’s not much more work to be able to animate that in a sequence of frames that start with the observed data and the statistical model and let them go until the forces balance. The first time I saw the regression bar swing, overshoot and settle, I understood leverage better than from any formula: the points far out in <span class="math inline">\(x\)</span> have long lever arms.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -657,7 +657,7 @@ Figure&nbsp;6: Groups come for free. Mapping <code>colour</code> to the number o
 </section>
 </section>
 <section id="use-strings" class="level2 dropcap">
-<h2 class="dropcap anchored" data-anchor-id="use-strings"><span class="math inline">\(L_1\)</span> Estimation: Use strings, not springs!</h2>
+<h2 class="dropcap anchored" data-anchor-id="use-strings"><span class="math inline">\(L_1\)</span> estimation: use strings, not springs!</h2>
 <p>Least squares has a well-known weakness: a spring pulls harder the farther it is stretched, so a single wild observation can drag the whole fit toward itself. The classical alternative is to minimize the sum of the <em>absolute</em> residuals, <span class="math inline">\(\sum |e_i|\)</span>, instead of their squares: least absolute deviations (LAD), or <span class="math inline">\(L_1\)</span> estimation. For a single variable, the answer is the median.</p>
 <p>LAD is actually <em>older</em> than least squares. In 1757 Roger Boscovich used it to fit a line to five measurements of the length of a degree of latitude, to find the shape of the earth. But it had no formula to solve, and when Legendre (1805) and Gauss (1809) published least squares, with linear equations that anyone could solve, it took over <span class="citation" data-cites="Stigler:1986">(<a href="#ref-Stigler:1986" role="doc-biblioref">Stigler 1986</a>)</span>.</p>
 <p>What physical connector has energy <span class="math inline">\(|e|\)</span>? Its pull would have to be the <em>same</em> near or far, always toward the observation. A spring can’t do that, but a string can. Tie a string to the fitted point, run it through a small ring fixed at the observation, over a pulley, and hang a weight from the end. The tension in the string is just the weight, wherever the fitted point is, and the string always pulls toward the ring. As the fitted point moves a distance <span class="math inline">\(|e|\)</span> away from the ring, it lifts the weight by <span class="math inline">\(|e|\)</span>, so the energy stored is proportional to <span class="math inline">\(|e|\)</span>. Farebrother <span class="citation" data-cites="Farebrother:87">(<a href="#ref-Farebrother:87" role="doc-biblioref">1987</a>)</span> described mechanical models for both the <span class="math inline">\(L_1\)</span> and <span class="math inline">\(L_2\)</span> problems.</p>
@@ -780,7 +780,7 @@ Figure&nbsp;7: Hair color and eye color as a gas. Left: tile areas are the obser
   expects.
 -->
 <section id="fitting-as-a-physical-process-animating-ipf-statsloglin" class="level3">
-<h3 class="anchored" data-anchor-id="fitting-as-a-physical-process-animating-ipf-statsloglin">Fitting as a physical process: Animating IPF (<code>stats::loglin()</code>)</h3>
+<h3 class="anchored" data-anchor-id="fitting-as-a-physical-process-animating-ipf-statsloglin">Fitting as a physical process: animating IPF (<code>stats::loglin()</code>)</h3>
 <p>So far I have just put the partitions where a model says they go. But how does a program find those places? For loglinear models the standard answer is <strong>iterative proportional fitting</strong> (IPF), the algorithm in <code>stats::loglin()</code>, and it has a direct physical reading.</p>
 <p>A loglinear model is defined by the margins it fits. Independence of hair and eye color, the model formula <code>~ Hair + Eye</code>, fits the Hair totals and the Eye totals, and nothing else. IPF starts with every cell the same size, then goes through the margins in turn, rescaling the fitted table so that one margin matches the data.</p>
 <p>In the gas model, each step <strong>releases one set of partitions</strong> and lets them slide until the pressure across that margin is equal, while the others stay where they are. Then on to the next margin, and round again, until nothing moves. <span class="math inline">\(G^2\)</span> is twice the energy still held in the partitions, so from here on I’ll just call it the <strong>energy</strong>. It never goes up from one step to the next <span class="citation" data-cites="Friendly:95">(<a href="#ref-Friendly:95" role="doc-biblioref">Friendly 1995</a>, eq. 3)</span>.</p>
