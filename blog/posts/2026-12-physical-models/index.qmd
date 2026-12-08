@@ -1,0 +1,800 @@
+---
+title: "Springs, Strings and Gas: Physical models for statistical ideas"
+description: "A statistical estimate can be seen as the place where a physical system comes to rest: its forces balance,
+and its potential energy is minimized. Springs give least squares, strings give least absolute deviations, and a gas under pressure gives maximum likelihood for counts. Two R packages, ggsprings and ggmosaic2, let you draw these systems and watch them settle."
+author: "Michael Friendly"
+date: "2026-12-08"
+categories: [graphics, R packages, ggsprings, ggmosaic2, teaching, categorical data]
+image: "figures/physical-models-banner.png"
+bibliography: references.bib
+format:
+  html:
+    toc: true
+    code-fold: false
+    code-summary: "Show the code"
+execute:
+  eval: false
+  warning: false
+  message: false
+---
+
+![](figures/physical-models-banner.png){fig-alt="A stretched spring, a string over a pulley holding a weight, and a cutaway gas cylinder with a piston."}
+
+## Introduction {.dropcap}
+
+Some ideas in statistics are easiest to understand as algebra, some as geometry, and some as a
+graph. In [How Big Is My Matrix?](https://friendly.github.io/blog/posts/2026-11-How-big/) I
+went back and forth among those three perspectives. 
+
+This post is about a fourth way, older than any of them
+as a way of _thinking about_ but also _doing_ statistics: build a **physical** model, analogous to the
+statistical problem, and let that system find your answer. This gives you one more way to 
+connect statistical ideas you already know to related problems and teach them to others.
+
+Here is the idea at its simplest. To find the mean of some numbers, mark them on a rod, attach
+each one by a spring to a sliding ring, and let go. The ring comes to rest where the springs'
+pulls balance, and that is the mean. Replace the ring with a pivoting bar, and the bar settles
+on the least squares regression line. No need to solve the normal equations. **The springs do the work**.
+
+![The mean by springs. Each number on the upper rod is joined by a spring to a ring that slides on the lower rod. (a) Held anywhere else, the ring is pulled back toward the middle. (b) Let go, it comes to rest at the mean, where the pulls to the left and right balance.](figures/mean-springs.png){#fig-mean-springs width="80%" fig-align="center" fig-alt="Two panels. Five red points at 2, 3, 5, 9 and 11 on a horizontal grey rod, each joined by a blue zigzag spring to a ring on a second rod below. In (a) the ring is held at 9 and a red arrow labeled net pull points left. In (b) the ring rests at 6, labeled mean = (2 + 3 + 5 + 9 + 11) / 5 = 6."}
+
+<!-- figures/mean-springs.png is drawn by R/mean-springs.R. Ideal (zero rest length) springs:
+     the sideways pull of each is proportional to x_i - r, so the ring rests at the mean
+     whatever the gap between the rods. -->
+
+I've been playing with this lately, first in a small package,
+[`ggsprings`](https://friendly.github.io/ggsprings/), meant only to draw springs in `ggplot2`.
+The initial idea was to use this to illustrate least squares fitting, as in linear regression and principal components analysis.
+
+As often happens, one thing led to another:
+
+- once you can draw springs, you want to draw them _stretched_, with the stretch showing as visual attributes of the springs;
+- once you can draw them, you want to watch them _move_, and settle. By the graces of R graphics facilities, **animating** this became possible. In a few cases, this also led to a visual portrayal of how the algorithm worked.
+- once you had mastered least squares for standard problems, you could easily extend this to related problems such as weighted least squares, smoothing, shrinkage, and robust methods.
+- once least squares works, you ask about other criteria. For least absolute deviations,
+  the answer is to **use strings, not springs!**
+
+### Categorical data
+
+And then there's categorical data, just a table of frequencies, classified by multiple factors,
+such as people in categories of hair color, eye color and sex.
+This has no distances or points to attach springs to, only counts in the
+cells of a table, for which the statistical questions concern **independence** and **association**
+among the table factors.
+
+Thirty years ago [@Friendly:95] I proposed a different physical model for
+those: observations as molecules of a gas, packed into chambers whose sizes come from a model.
+That idea finally has a working implementation, in the latest version (0.6.0) of
+[`ggmosaic2`](https://friendly.github.io/ggmosaic2/).
+
+Two mottoes sum up the two halves:
+
+```{=html}
+<style>
+.motto { background: #e3f0fb; border-left: 4px solid #2166AC; border-radius: 4px;
+         padding: 0.7em 1.1em; margin: 1em 0; }
+.motto p { color: #000; margin: 0; font-size: 1.05em; }
+</style>
+```
+
+::: {.motto}
+_Just connect your observations to what you want to estimate with springs, and --- bingo! --- let the
+springs give the answer._
+:::
+
+::: {.motto}
+_Just sort your observations into containers of size proportional to those in your model. Let
+pressure and energy do their work. Bingo! You get the answer._
+:::
+
+The idea connecting them is one sentence: **a statistical estimate is where a physical system
+comes to rest.** The fitting criterion is the system's **potential energy**, the estimating
+equations say its **forces balance**, and an algorithm is the system moving toward rest.
+
+If my title sounds familiar, think of it as [_Planes, Trains and Automobiles_](https://en.wikipedia.org/wiki/Planes,_Trains_and_Automobiles) for statistics:
+three ways of getting where you want to be, which is the estimate. As in the movie, they get
+there in the end, but not always by the route they planned.
+
+## Just connect them with springs {.dropcap}
+
+Everything here rests on Hooke's law. @fig-spring-energy shows the two sides of it for a single
+spring: the force it exerts, and the potential energy it stores. Stretch a spring by $e$ and it
+pulls back with a force proportional to the stretch, $F = -k e$, where $k$ is its stiffness. The
+energy it stores grows with the _square_ of the stretch, $P = k e^2 / 2$. The two are tied
+together: the force is minus the slope of the energy curve, so the system always moves downhill
+in energy, and it comes to rest where the energy is smallest.
+
+```{r}
+#| eval: true
+#| code-fold: true
+#| fig-width: 7
+#| fig-height: 4
+#| label: fig-spring-energy
+#| fig-cap: "Hooke's law in two forms. A spring stretched by $e$ pulls back with force $F = -k e$ (left): twice the stretch, twice the pull. It stores energy $P = k e^2 / 2$ (right), and the force is minus the slope of that curve (the blue tangent). Adding up the energies of all the springs gives $(k/2) \\sum e_i^2$, so the position of least energy is the least squares solution."
+library(ggplot2)
+library(ggsprings)
+theme_set(theme_bw(base_size = 13))
+
+k  <- 1
+e  <- seq(-3, 3, length.out = 200)
+e0 <- 2                                     # the stretch marked on both panels
+curves <- rbind(
+  data.frame(panel = "Force:  F = −k e",      e = e, y = -k * e),
+  data.frame(panel = "Energy:  P = k e² / 2", e = e, y = k * e^2 / 2))
+curves$panel <- factor(curves$panel, levels = unique(curves$panel))
+marks <- data.frame(panel = levels(curves$panel), e = e0, y = c(-k * e0, k * e0^2 / 2))
+marks$panel <- factor(marks$panel, levels = levels(curves$panel))
+tangent <- data.frame(panel = marks$panel[2], e = e0 + c(-1, 1),
+                      y = k * e0^2 / 2 + k * e0 * c(-1, 1))
+
+ggplot(curves, aes(e, y)) +
+  geom_hline(yintercept = 0, colour = "grey60") +
+  geom_vline(xintercept = 0, colour = "grey60") +
+  geom_line(linewidth = 1.2) +
+  geom_line(data = tangent, colour = "#2166AC", linewidth = 1.2) +
+  geom_segment(data = marks, aes(xend = e, yend = 0), linetype = "dashed", colour = "grey40") +
+  geom_point(data = marks, size = 3.5, colour = "#B2182B") +
+  facet_wrap(~ panel, scales = "free_y") +
+  labs(x = "stretch, e", y = NULL) +
+  theme(strip.text = element_text(size = 12, face = "bold"))
+```
+
+The simplest case is the one in @fig-mean-springs, laid out the other way: each observation is
+joined by a horizontal spring to a vertical bar that can slide left and right. The bar comes to rest at the mean.
+
+```{r}
+#| eval: true
+#| fig-width: 7
+#| fig-height: 3
+#| label: fig-springs-mean
+#| fig-cap: "The mean by springs. Ten observations, each joined by a spring to a vertical bar that can slide left or right. It comes to rest at their mean, where the pulls balance."
+set.seed(1234)
+N <- 10
+df <- data.frame(x = runif(N, 1, 10), y = 1:N)
+xbar <- mean(df$x)
+
+ggplot(df, aes(x, y)) +
+  geom_vline(xintercept = xbar, linewidth = 2) +
+  geom_spring(aes(xend = xbar, yend = y), colour = "blue", diameter = 4, shape = "coil") +
+  geom_point(size = 4, colour = "red") +
+  scale_y_continuous(breaks = 1:N) +
+  labs(x = "Value (x)", y = "Observation")
+```
+
+### Centroid
+
+In two dimensions, attach each point by a spring to a free ring. It settles at the centroid, the bivariate
+mean: the mean of $x$ and the mean of $y$ at once.
+
+```{r}
+#| eval: true
+#| fig-width: 5
+#| fig-height: 5
+#| label: fig-springs-centroid
+#| fig-cap: "The bivariate centroid by springs. Each point pulls on a free ring, which settles at $(\\bar{x}, \\bar{y})$."
+set.seed(1234)
+df2 <- data.frame(x = runif(N, 1, 10), y = runif(N, 1, 10))
+
+ggplot(df2, aes(x, y)) +
+  geom_spring(aes(xend = mean(x), yend = mean(y)), colour = "blue", shape = "coil") +
+  geom_point(size = 4, colour = "red") +
+  annotate("point", x = mean(df2$x), y = mean(df2$y), size = 7, shape = 21,
+           stroke = 2, fill = "white") +
+  coord_equal()
+```
+
+### Fitting a line
+
+Now make the bar free to slide up and down _and_ to turn, with vertical springs to the points.
+It has two ways to move, so it needs two balances: the up and down forces cancel, and so do
+their turning effects (torques). Those two conditions are the two normal equations of least
+squares, and the bar settles on the regression line.
+
+To see this, let the bar be the line $\hat{y} = a + b x$. The spring from point $i$ is stretched
+by the residual $e_i = y_i - (a + b x_i)$, so it pulls on the bar with force $k e_i$, up if the
+point is above the line, down if below. That force acts at distance $x_i$ from the origin, so its
+torque is $x_i \, k e_i$. At rest, both totals are zero:
+
+$$
+\begin{aligned}
+\text{forces:} \quad & \sum_i k\, e_i = 0
+  && \Longleftrightarrow \quad \sum_i (y_i - a - b x_i) = 0 \\
+\text{torques:} \quad & \sum_i k\, x_i\, e_i = 0
+  && \Longleftrightarrow \quad \sum_i x_i\, (y_i - a - b x_i) = 0
+\end{aligned}
+$$
+
+Collect terms and these are the textbook normal equations,
+
+$$
+\begin{aligned}
+n\, a + b \textstyle\sum x_i &= \textstyle\sum y_i \\
+a \textstyle\sum x_i + b \textstyle\sum x_i^2 &= \textstyle\sum x_i y_i
+\end{aligned}
+$$
+
+The physics tells you two things about the solution without any algebra:
+
+* The force balance
+says the residuals sum to zero, so the line must pass through the centroid $(\bar{x}, \bar{y})$.
+* And because the forces cancel, the torque balance holds about _any_ pivot. Taking the pivot at
+$\bar{x}$ gives $\sum (x_i - \bar{x})\, e_i = 0$, which leads straight to the familiar slope,
+$b = \sum (x_i - \bar{x})(y_i - \bar{y}) / \sum (x_i - \bar{x})^2$.
+
+```{r}
+#| eval: true
+#| fig-width: 7
+#| fig-height: 5
+#| label: fig-springs-regression
+#| fig-cap: "Least squares regression by springs: fuel economy (`mpg`) against weight (`wt`) for the `mtcars` data. Each car pulls on the line with a vertical spring; the line rests where the forces and their torques balance."
+ggplot(mtcars, aes(wt, mpg)) +
+  geom_smooth(method = lm, formula = y ~ x, se = FALSE) +
+  geom_residual_springs(method = lm, formula = y ~ x) +
+  geom_point(size = 2)
+```
+
+### Springs in the grammar of graphics
+
+`ggplot2` builds a graph from **layers** [@Wilkinson:99; @Wickham:2010:gog]. Each layer maps
+variables in the data to **aesthetics** (position `x` and `y`, `colour`, `size`, ...) and
+draws them with a **geom**: `geom_point()` draws a point at each (`x`, `y`), and
+`geom_segment()` draws a line from (`x`, `y`) to (`xend`, `yend`). Some layers also have a
+**stat** that computes something from the data first: `geom_smooth()` fits a model and draws
+the fitted curve.
+
+So a spring is just a new geom. `geom_spring()` takes the same aesthetics as `geom_segment()`,
+but between the two ends it draws a coil instead of a straight line. Everything else in
+`ggplot2` then comes for free: scales and legends, groups, facets, themes. A second layer,
+`geom_residual_springs()`, adds a stat. Like `geom_smooth()`, it fits a model (`lm`, `loess`
+or any other smoother), and then it draws a spring from each point to its fitted value.
+
+The physics goes into **how a spring is drawn**. Each spring has a fixed number of coils, so a
+longer spring is drawn more stretched out, and Hooke's law appears without anyone asking for it:
+the springs you see pulling hardest are the ones that look it. A stiffer spring (the `weight`
+aesthetic) is drawn thicker, with fewer coils, like a real one. And how far a spring is stretched
+can be mapped to color, as in the MDS example below.
+
+The hard part was not the physics but the drawing. A coil has to look round, whatever the
+scales of `x` and `y`. One unit of `mpg` and one unit of `wt` are very different lengths on the
+page. So the coils can't be computed in data units. `geom_spring()` computes them at draw time,
+in millimeters on the page, which also keeps them the same in every facet and after the plot
+is resized.
+
+```{r}
+#| eval: true
+#| label: fig-springs-groups
+#| fig-width: 7
+#| fig-height: 5
+#| fig-cap: "Groups come for free. Mapping `colour` to the number of cylinders gives a separate regression line, and a separate set of springs, for each group."
+ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
+  geom_smooth(method = lm, formula = y ~ x, se = FALSE) +
+  geom_residual_springs(method = lm, formula = y ~ x) +
+  geom_point(size = 2) +
+  labs(colour = "Cylinders")
+```
+
+<!-- Open:
+- Credits: ggplot2-extenders discussion #83 (teunbrand, EvaMaeRey, corybrunson). Not in the text yet.
+- Aside, maybe a footnote: the "Drawing Springs" article, how to draw a coil.
+- "mapped to color, as in the MDS example below": the MDS text doesn't mention color yet.
+- JDSSV: this is the main implementation section there.
+-->
+
+## Animate Me: watching it settle {.dropcap}
+
+A big payoff of implementing a physical model for statistical estimation is that once
+you can draw the system, it's not much more work to be able to animate that in
+a sequence of frames that start with the observed data and the statistical model
+and let them go until the forces balance.
+The first time I saw the regression bar swing, overshoot and settle, I understood leverage better
+than from any formula: the points far out in $x$ have long lever arms.
+
+![Least squares by springs, animated. From the `ggsprings` "Least Squares By Springs" vignette.](figures/least-squares-springs.gif){#fig-ls-animation fig-alt="Animation. Red data points with a thick black rod that starts far above them, tilted the wrong way. Blue vertical springs join each point to the rod. The rod falls, swings, and settles on the least squares regression line, with the springs short and nearly at rest." width="70%" fig-align="center"}
+
+<!-- Open:
+- How the animations are made (forces -> acceleration, with damping; frames to gganimate): a
+  sentence and a link to the "Animating Springs" article?
+- Tie to "How Big": the rod's equilibrium is a balance, and the energy at rest is the RSS.
+-->
+
+## More springs: other problems, same picture {.dropcap}
+
+Once the mean and the regression line work, a recipe suggests itself. Write the quantity you
+minimize as a sum of squares. Read each square as the energy of a spring, $\tfrac12 k e^2$. Then
+ask what physical system has that energy. Many familiar methods fall out with hardly any change
+to the picture.
+
+**Weighted least squares.** Give each spring its own stiffness, $k_i = w_i$. A stiff spring is
+costly to stretch, so the line comes to rest closer to the points with large weights. The force
+and torque balances become the weighted normal equations. Simon Newcomb [-@Newcomb-1873a; -@Newcomb-1873b]
+described a rigid rod "attracted by each of the points with a force proportional to the weight
+of the corresponding observation multiplied by the distance of the point to the rod".
+This was his way of giving greater weight to astronomical observations deemed more trustworthy.
+
+**Principal components.** Attach the springs _perpendicular_ to the bar, not vertically, and
+let the bar pivot about the centroid. Now it settles along the first principal component, the
+direction that makes the perpendicular distances smallest. Put this next to the regression
+animation and you see the difference between the two methods: regression measures the misfit in
+$y$ only, PCA in both directions at once.
+
+![Principal components by springs: the bar pivots about the centroid, pulled by springs perpendicular to it.](figures/pca-springs.gif){fig-alt="Animation. A scatter of red points with a thick black rod pivoting about a ring at their centroid. Blue springs run from each point to the rod, perpendicular to it. The rod starts almost vertical, turns, and settles along the direction in which the points are most spread out: the first principal component." width="60%" fig-align="center"}
+
+**Shrinkage.** Add _one more spring_, pulling the estimate toward a value you believed before
+seeing the data. For a mean, that is the Bayesian estimate with a normal prior: the prior is
+just one more spring, and its stiffness says how strongly you believe it. Ridge regression
+[@HoerlKennard:1970] is the same thing for a slope.
+
+**Smoothing.** Put a bead on a vertical wire at each $x_i$, join each bead to its data point by
+a spring, and join each bead to its neighbors by springs of stiffness $\lambda$. The chain of
+beads settles into a smooth curve, and $\lambda$ is a stiffness knob: turn it up and the curve
+flattens out. This is Whittaker's [-@Whittaker:1923] graduation method, used for a century to
+smooth mortality tables.
+
+**Robust regression.** A real spring pulls harder the farther it's stretched, without limit,
+so one wild point can drag the whole line. Replace it with a spring that gives way, pulling
+with a constant force once it's stretched past some point. That is Huber's [-@Huber:1964]
+M-estimator. Taken all the way, a spring that always pulls with the same force is a string,
+which is where we are headed in [Use strings, not springs!](#use-strings).
+
+<!-- Open: also in "Springs to Try": one-way ANOVA (springs within and between groups),
+     surveying. Add here, or leave out? -->
+
+### A network of springs: multidimensional scaling
+
+So far every spring has run from a data point to the thing being estimated. But springs can also
+join the data points to each other. Take a table of road distances between 21 European cities
+(R's `eurodist`), and ask for a map: a position for each city such that the distances on the map
+match the road distances as closely as possible. That is the idea of
+**multidimensional scaling** (MDS), and we can animate that too!
+
+The physical version: give each pair of cities a spring whose **rest length** is their road
+distance, 210 springs in all. Scatter the cities at random and let go. Springs between cities
+placed too close together push them apart, springs between cities placed too far apart pull them
+together, and the network settles into a map. The energy in the springs is half the raw
+**stress**, $\sum (d_{ij} - \delta_{ij})^2$ for map distances $d_{ij}$ and road distances
+$\delta_{ij}$, the quantity that least squares MDS [@Kruskal:1964]
+minimizes, so the map where the network comes to rest is the least squares MDS solution.
+
+![Metric MDS by springs: European cities settle into a map. From the `ggsprings` MDS vignette.](figures/mds-springs.gif){fig-alt="Animation. The names of 21 European cities start scattered at random, joined by a tangle of lines colored by stretch, red for stretched and blue for compressed. As the steps go by the cities move apart and settle into a recognizable map of Europe, Lisbon and Gibraltar at the left, Stockholm at the top, Athens at the lower right, and most lines turn grey, at rest." width="70%" fig-align="center"}
+
+The best part is what is left over. At rest most springs are close to their rest lengths, but a
+few stay stretched or compressed. These are the residuals of MDS, and here they can find errors in
+the data. In `eurodist`, Athens to Rome is 817 km by road, though the two cities are about 1050
+km apart in a straight line. Cologne to Geneva is listed as 1662 km, more than three times the
+straight-line distance. Each city is held in place by 20 springs, and the others agree with each
+other, so one wrong spring can't move the cities far. It just stays stretched, as a large residual.
+
+Two more things carry over. Unlike the regression bar, a network can come to rest in the wrong
+place, a local minimum, if it starts badly. And add a force that pushes every pair of points apart
+and you have a **force-directed graph layout** [@FruchtermanReingold:1991], the way most network
+diagrams are drawn. They are the same machine.
+
+
+## $L_1$ estimation: use strings, not springs! {#use-strings .dropcap}
+
+Least squares regression has a well-known weakness: a spring pulls harder the farther it is stretched, so a
+single wild observation can drag the whole fit toward itself. This is all the more so if its $x_i$ is far from
+the mean, giving it **leverage** proportional to $(x_i - \bar{x})^2$. That's just one more natural
+property of the physics that can be illustrated by springs, as we saw above in @fig-ls-animation.
+
+The classical alternative is to
+minimize the sum of the _absolute_ residuals, $\sum |e_i|$, instead of their squares: least
+absolute deviations (LAD), or $L_1$ estimation. For a single variable, the answer is the median.
+
+LAD is actually _older_ than least squares. In 1757 Roger Boscovich used it to fit a line to five
+measurements of the length of a degree of latitude, to find the shape of the earth. But he had no
+formula to solve, and when Legendre (1805) and Gauss (1809) published least squares, with linear
+equations that anyone could solve, that solution took over [@Stigler:1986].
+
+So, this view from physics simply has to ask: "What physical connector has energy $\sim |e|$?" 
+
+Its pull would have to be the _same_ near or far, always
+toward the observation. A spring can't do that, but a **string** can. Tie a string to the fitted point,
+run it through a small ring fixed at the observation, over a pulley, and hang a weight from the end.
+The tension in the string is just the weight, wherever the fitted point is, and the string always
+pulls toward the ring. As the fitted point moves a distance $|e|$ away from the ring, it lifts the
+weight by $|e|$, so the energy stored is proportional to $|e|$. Farebrother [-@Farebrother:87]
+described mechanical models for both the $L_1$ and $L_2$ problems.
+
+Now hang a horizontal rod from strings like these. Each string pulls with the same force, up if its
+observation is above the rod, down if below, so the rod stops only when as many observations are
+above it as below: at the **median**. For the numbers 1, 3, 9, it rests at 3. Move the 9 out to 13,
+or to 900, and nothing happens. That string pulls no harder than before. Springs would move the rod
+from the mean, 4.33, to 5.67, or to 301.3.
+
+```{r median-vs-mean}
+#| eval: true
+# Strings put the rod at the median; springs put it at the mean.
+y <- c(1, 3, 9)
+c(median = median(y), mean = mean(y))
+y[3] <- 13              # move the top point farther out
+c(median = median(y), mean = mean(y))
+```
+
+![A horizontal rod held by strings finds the median. From the `ggsprings` LAD vignette.](figures/median-rod.png){fig-alt="Three panels. A horizontal rod is held by strings to rings at the values 1, 3 and 9; each string runs over a pulley to a hanging weight. (a) With the rod above the median, two strings pull down and one up. (b) At the median, 3, the pulls balance; the mean, 4.33, is marked by a dashed line. (c) With 9 moved to 13, the rod stays at 3, while the mean moves to 5.67." width="90%" fig-align="center"}
+
+Let the rod tilt as well, and it settles on the LAD line. With one outlier in $y$, the least squares
+line is pulled toward it, while the LAD line hardly notices. But the physics also shows the limit
+of this resistance. A point far out in $x$ has a long lever arm, so even a constant pull gives it a
+large torque, and it can still tilt the line. Like least squares, LAD can be dragged by a single
+point of high leverage. You can see this in the picture more easily than in the formula.
+
+![Least squares (left) and least absolute deviations (right) for twelve points with one outlier. From the `ggsprings` LAD vignette.](figures/ls-lad.png){fig-alt="Two panels with the same twelve points along a line, and one outlier high above it at x = 11. Left, least squares with springs: the fitted line is pulled up toward the outlier by a long, stretched spring. Right, least absolute deviations with strings: the line follows the other eleven points, and the string to the outlier just hangs long." width="100%" fig-align="center"}
+
+The physics also suggests a way to compute the LAD line. A string's constant pull is the same as
+the pull of a spring whose stiffness is inversely proportional to its stretch, $k_i = T / |e_i|$.
+So a LAD fit is a weighted least squares fit with weights $1/|e_i|$. The weights depend on the
+fit, so iterate: fit by least squares, re-stiffen each spring as $1/|e_i|$, refit, and repeat.
+This is [iteratively reweighted least squares](https://en.wikipedia.org/wiki/Iteratively_reweighted_least_squares) (IRLS), and it converges to the LAD line [@Schlossmacher:1973].
+
+The same trick works in two dimensions. Drill a hole in a table at each data point, pass a string
+through each hole, knot them together on top of the table, and hang a weight from each string
+below. The knot comes to rest at the point that minimizes the sum of the (Euclidean) distances to
+the holes: the **spatial median**. This is
+[Varignon's frame](https://en.wikipedia.org/wiki/Varignon_frame), a mechanical computer for the
+[Weber problem](https://en.wikipedia.org/wiki/Weber_problem) of where to put a factory so that the
+total shipping to its suppliers is as small as possible. Weiszfeld's [-@Weiszfeld:1937] algorithm
+for it is the same re-stiffening idea as IRLS.
+
+<!-- Open:
+- IRLS: possible animation, the one gap left.
+- Quantile regression (unequal pulls up and down) isn't in the text or the table.
+-->
+
+## Hey, what about counts? {.dropcap}
+
+All of this works because the data have _distances_: a residual, $y_i - \hat{y}_i$, is a length,
+and a spring can be stretched by it. Categorical data have none. A table of counts, say hair color
+by eye color for 592 students (R's `HairEyeColor`), only says how many people fall in each cell.
+There is nothing to stretch. Is there a physical model for this kind of data?
+
+John Sall [-@Sall:91b] suggested one, and I worked it out for loglinear models and mosaic displays
+[@Friendly:95; @Friendly:97]. Instead of springs, use a **gas**. Think of each observation as a
+molecule of an ideal gas, and each cell of the table as a chamber the molecules are packed into.
+
+Take the 71 people with red hair. Put them in a cylinder of height 1, closed by a piston. A chamber
+of height 1 stands for probability 1, and there the gas is at ambient pressure, pushing on nothing.
+If the probability of red hair is $p$, the same 71 molecules are squeezed into a chamber of height
+$p$. By Boyle's law (pressure × volume is constant), the pressure goes up as $1/p$. And pressure is
+something we can _see_: it is the **density of the observations**, the number of points per unit
+of area.
+
+Squeezing the gas takes work. Pushing the piston from height 1 down to $p$ takes energy
+$\int_p^1 dh/h = -\log p$ for each molecule, so a chamber of $n$ molecules at height $p$ stores
+energy $-n \log p$. That is the negative log likelihood. So for counts, as for springs, **the
+energy of the system is the fitting criterion**.
+
+![The 71 red-haired people at ambient pressure (left) and compressed into a chamber of height $p$ (right). Pressure is seen as the density of points; the energy of compression is $-\log p$ per observation. A modern redraw of Friendly (1995), Fig. 2, from the `ggmosaic2` pressure-model vignette.](figures/pressure-energy.png){fig-alt="Left, a tall box of height 1 holding 71 scattered points. Right, the same 71 points packed into a short box of height p = 71/592 = 0.12 under a piston, with an arrow showing it pushed down. Notes at the right: pressure at height 1 is 0, energy is the integral from p to 1 of dh/h, which is minus log p, and pressure grows as 1/p. A box pairs pressure with observation density and energy with minus log likelihood." width="80%" fig-align="center"}
+
+Now stack the chambers for all the cells into one container, with **movable partitions** between
+them. The molecules push on the partitions, which slide until the pressure is the same everywhere.
+That happens when each chamber's size is proportional to its count, $p_i = n_i / n$: the maximum
+likelihood estimate. The likelihood equations are just the conditions for the forces on the
+partitions to balance.
+
+A model, such as independence of hair and eye color, is a constraint on where the partitions may
+go. Hold them there, and some chambers are crowded (more observations than the model expects, high
+pressure) while others are sparse. The extra energy needed to hold the partitions away from where
+they want to be is half the likelihood-ratio statistic, $G^2$.
+
+This is exactly what a mosaic display can show, if you fill each tile with one point per
+observation. In an ordinary mosaic, tile areas are proportional to the observed counts, so the
+partitions are where the gas puts them and the points have the same density everywhere. Draw the
+tiles with the areas the model _expects_ instead, and the density of points shows the pressure: the
+crowded tiles are where the model doesn't fit. In `ggmosaic2` that is `area = "expected"` with
+`jitter = TRUE`.
+
+```{r}
+#| eval: true
+#| label: fig-pressure-mosaics
+#| layout-ncol: 2
+#| fig-width: 5
+#| fig-height: 5
+#| fig-cap: "Hair color and eye color as a gas. Left: tile areas are the observed counts, so the gas is at the same pressure everywhere. Right: the areas expected under independence. Points crowd into the tiles where there are more people than independence allows (blue-eyed blonds, brown-eyed black hair), and thin out where there are fewer; shading shows the Pearson residuals."
+#| fig-subcap:
+#|   - "Observed: the saturated model"
+#|   - "Independence: expected areas"
+library(ggmosaic2)
+hec <- as.data.frame(HairEyeColor)
+
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(alpha = 0.15, jitter = TRUE, jitter_color = "black", seed = 1995) +
+  theme_mosaic()
+
+ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+  geom_mosaic(expected = "independence", area = "expected",
+              jitter = TRUE, jitter_color = "black", seed = 1995) +
+  scale_fill_residual() +
+  theme_mosaic() +
+  theme(legend.position = "none")
+```
+
+That gives the second motto: _just sort your observations into containers of size proportional to
+those in your model. Let pressure and energy do their work. Bingo! You get the answer._
+
+### Fitting as a physical process: animating IPF (`stats::loglin()`)
+
+So far I have just put the partitions where a model says they go. But how does a program find
+those places? For loglinear models the standard answer is **iterative proportional fitting** (IPF),
+the algorithm in `stats::loglin()`, and it has a direct physical reading.
+
+A loglinear model is defined by the margins it fits. Independence of hair and eye color,
+the model formula `~ Hair + Eye`, fits the
+Hair totals and the Eye totals, and nothing else. IPF starts with every cell the same size, then
+goes through the margins in turn, rescaling the fitted table so that one margin matches the data. 
+
+In the gas model, each step **releases one set of partitions** and lets them slide until the pressure
+across that margin is equal, while the others stay where they are. Then on to the next margin, and
+round again, until nothing moves. $G^2$ is twice the energy still held in the partitions, so
+from here on I'll just call it the **energy**. It never goes up from one step to the next
+[@Friendly:95, eq. 3].
+
+`ggmosaic2::ipf_steps()` runs IPF just as `loglin()` does, but keeps the fitted table after every
+step. It returns a summary of the steps (the margin fitted, and $G^2$ and $X^2$ after each one)
+and the list of fitted tables. Other functions draw them:
+
+* `ipf_plot()` draws one step as an expected-area mosaic, filled with one point per observation;
+* `ipf_panels()` draws several steps side by side, for print;
+* `ipf_trace()` plots $G^2$ against the step: the energy of the fit as it falls;
+* `ipf_gif()` makes the animation, with the fitted tables interpolated between steps.
+
+The points use the same random seed at every step, so each person keeps their place in their cell
+and moves with the partitions.
+
+Here is the independence model for the Hair × Eye table (summed over Sex):
+
+```{r}
+#| eval: true
+#| label: ipf-steps
+steps <- ipf_steps(margin.table(HairEyeColor, 1:2), ~ Hair + Eye)
+steps
+```
+
+```{r}
+#| eval: true
+#| label: fig-ipf-independence
+#| fig-width: 9
+#| fig-height: 3.6
+#| fig-cap: "IPF for independence of hair and eye color, as the pressure model. Step 0: all cells equal. Step 1: the Hair partitions are released, and the columns take widths in proportion to the Hair totals. Step 2: the Eye partitions are released, and the rows take heights in proportion to the Eye totals, the same in every column. Shading shows the Pearson residuals."
+ipf_panels(steps, at = 0:2)
+```
+
+The three panels of @fig-ipf-independence tell the story.
+
+* **Step 0.** All 16 cells start the same size, $592 / 16 = 37$ people each. The pressure is
+  high where there are many people (brown hair, brown eyes) and low where there are few (red hair,
+  green eyes). $G^2 = 453.3$ is the energy it takes to hold all the partitions at equal spacing.
+* **Step 1** releases the Hair partitions. The columns slide until their widths are proportional to
+  the Hair totals (108, 286, 71 and 127), and $G^2$ falls to 287.7.
+* **Step 2** releases the Eye partitions. The rows slide until their heights are proportional to
+  the Eye totals (220, 215, 93 and 64). Independence says the rows must have the same heights in
+  every column, so the partitions stay in straight lines across the mosaic. $G^2$ falls to 146.4.
+
+A second cycle changes nothing. Independence has a closed form, $\hat{m}_{ij} = n_{i+} n_{+j} / n$,
+and IPF gets there in a single cycle. What is left, $G^2 = 146.4$ on 9 df, is the energy needed to
+keep the partitions straight: the association of hair and eye color. The crowded tiles in the last
+panel (black hair with brown eyes, blond hair with blue eyes) are where the gas pushes hardest
+against that constraint. This is the right panel of @fig-pressure-mosaics, reached one step at a
+time.
+
+When a model has no closed form, the partitions keep moving, by smaller amounts in each cycle. For
+the full Hair × Eye × Sex table, the model with all three two-way associations but no three-way
+interaction takes $G^2$ from 475 to 21.8, 11.8 and 7.6 in the first cycle, and it settles at 6.76 on
+9 df. The animation shows the partitions moving:
+
+![Iterative proportional fitting for the Hair × Eye × Sex data and the model of no three-way interaction, as the pressure model. From the `ggmosaic2` pressure-model vignette.](figures/ipf-hec.gif){fig-alt="Animation of a mosaic display of hair color by eye color by sex, each tile filled with one dot per person and shaded blue or red by its Pearson residual. It starts with all tiles the same size and strong colors, G squared = 475.1. At each step one set of partitions slides, tiles grow or shrink to fit one margin, and the colors fade toward white as G squared falls." width="70%" fig-align="center"}
+
+There is a subtle difference between this animation and the ones for springs. The springs animations
+are a **physical simulation**: the rod or the network moves under the forces, step by step, and
+comes to rest at the same answer that `lm()` or PCA or a least squares MDS program gives. But no one actually computes a these that way. The animations are there to show you how this works, in a physical
+system
+
+In the IPF animation, each frame **is** a step of the algorithm, as `loglin()`
+runs it. So here "fitting is a physical system coming to rest" is not only a way of looking at
+the answer. It is also an explanation of **how the answer is computed**. It's the step that
+eluded me for thirty years.
+
+## The table at the center {.dropcap}
+
+We can connect all these ideas in one table. It shows how each statistical idea in this
+collection translates into a physical analog, and what you can see when you draw it, from the
+mean by springs to counts as a gas.
+
+<!-- The piece's organizing table (from notes.md). Maybe make it the post's one big figure
+     instead: icons for each connector. -->
+
+| Statistical idea | Physical analog | What you can see |
+|---|---|---|
+| Least squares, mean | Springs: the pull grows with the stretch | The normal equations are the balance of forces and torques |
+| Weighted least squares | Springs of different stiffness | Stiffer springs hold the line closer: weights are stiffness |
+| LAD, median | Strings to hanging weights: the same pull, near or far | Resists outliers in $y$, but not points of high leverage |
+| Robust regression, Huber's M-estimator [@Huber:1964] | Springs that give way: the pull grows with the stretch, but only up to a limit | A wild point can't drag the line far. If the pull never grows at all, the spring is a string, and we are back to LAD |
+| Principal components | Springs perpendicular to the line | The difference between regression and PCA |
+| Ridge regression, shrinkage | One more spring, to a prior value | The estimate is pulled toward the prior |
+| Smoothing | A chain of beads joined by springs | Stiffer links give a smoother curve |
+| Metric MDS | A network of springs with rest lengths | Springs still stretched at rest flag bad data |
+| Spatial median | Varignon's frame: strings through holes in a table | The Weber problem of locating a factory |
+| Loglinear models, counts | A gas, with movable partitions | IPF moves one set of partitions at a time; $G^2$ is the energy left |
+
+## None of this is new {.dropcap}
+
+Physical models of least squares are almost as old as least squares itself.
+Farebrother [-@Farebrother1999a] traces the idea back to Gauss's *Theoria Motus*
+[-@Gauss-1809theoria].
+
+* **Donkin** [-@Donkin-1844] wrote about the mean as a balance of forces. An observation $x_0$ with
+  weight $g$ pulls on the estimate $\tilde{x}$ with force proportional to $g \, (\tilde{x} - x_0)$,
+  and at equilibrium these forces sum to zero.
+* **Newcomb** [@Newcomb-1873a; @Newcomb-1873b] did the same for a straight line fitted to
+  astronomical observations. His rigid rod is pulled toward each point with a force proportional to
+  the weight of the observation times its distance from the rod. That has two modern ideas in it:
+  weighted least squares, and _influence_, since points far from the centroid turn the rod more.
+* **Gaines and Palfrey** [-@GainesPalfrey:1932] built a working curve-fitting machine with springs.
+  It fitted $y = A e^{-kx}$ to the monthly milk yields of dairy cows: set eleven stops at the
+  observed values, and the machine showed the fitted $A$ and $k$.
+* **Varignon's frame**, from the late 1600s, is strings through holes in a table, tied in a knot
+  and pulled by hanging weights. The knot finds the spatial median. In operations research this is
+  the Weber problem, the location of a factory (Weber, 1909), and Weiszfeld's
+  [-@Weiszfeld:1937] algorithm for it is the same reweighting as IRLS.
+* **Farebrother** has written about mechanical models of estimation several times. His 1987
+  paper [@Farebrother:87] is springs versus strings, $L_2$ versus $L_1$: the direct precedent for
+  [Use strings, not springs](#use-strings). Another paper [@Farebrother:88] reads maximum
+  likelihood as classical mechanics, and his book *Visualizing Statistical Models and Concepts*
+  [@Farebrother:02] collects many of these pictures.
+* For counts, **John Sall** [-@Sall:91b] proposed the gas model, and I worked it out for loglinear
+  models and mosaic displays [@Friendly:95].
+
+## What is new here? {.dropcap}
+
+If the ideas are old, what is new? I think three things, and the third is the one I like best.
+
+**The models can be drawn.** Donkin and Newcomb described their models in words. Gaines and Palfrey
+built theirs in a machine shop, and Farebrother drew his by hand. In `ggsprings`, a spring is a
+`ggplot2` geom, so a physical model is just another layer on an ordinary plot of the data. The things
+that matter physically, such as stretch and stiffness, can be mapped to aesthetics like any other
+variable, and groups and facets come for free. In `ggmosaic2`, the gas model is a mosaic plot with
+`area = "expected"` and `jitter = TRUE`. That was the hardest part to implement: drawing the tiles
+at the sizes a model expects, and filling them with points, so that the density of points shows the
+pressure.
+
+**The models move.** A static picture shows where the system comes to rest. An animation shows it
+getting there: the regression line rocking into place, the PCA line turning, the map of European
+cities sorting itself out, the partitions of a mosaic sliding at each IPF step. For teaching, the
+motion is often what makes the idea click. And for IPF the motion is the algorithm.
+
+**Many problems, one framework.** Each of the older models was made for one problem. Put them
+together and they are one idea: _a statistical estimate is where a physical system comes to rest_.
+The fitting criterion is the potential energy, the estimating equations are the balance of forces,
+and an algorithm is the system moving toward rest. Then a new problem asks a simple question: what
+should connect the data to the estimate? Springs give least squares, stiffness gives weights,
+strings give the median and LAD, springs that give way give Huber's estimator, a network of springs
+gives MDS. And when there are no distances at all, a gas gives maximum likelihood for counts. That
+is what the table [above](#the-table-at-the-center) sums up.
+
+The software is open, too. Anyone can take the code for one of these figures and change the
+connector, the data or the model, and see what happens. Better still, extend the ideas to other
+problems, or make the figures from `ggsprings` and `ggmosaic2` better. I'd like to hear about it.
+
+## Where the analogy breaks {.dropcap}
+
+An analogy is a model too. Where it breaks, it usually points to something real about the
+method that the physics doesn't capture.
+The worst problem is the last one listed (uncertainty), always a challenge in data graphics.
+
+
+**It finds _a_ rest, not always _the_ rest.** For least squares, LAD and loglinear models, the
+energy is a **single** valley, like a bowl, with no false dips. Wherever the system starts, it ends
+up at the bottom. (For LAD the bottom can be flat, as the next point shows.) The stress of MDS is more like a hilly landscape, with many dips. A spring network
+can come to rest in one of them, with part of the map folded over or flipped, and no spring
+pulling hard enough to get it out. This is the snowstorm. Like the travelers in the movie, the
+network can be diverted to Wichita and stuck there for the night, well short of home. The physical fix is the statistical one: start near the answer
+(`MASS::isoMDS()` starts from classical scaling), or shake the system and let it settle again.
+
+**Sometimes it can rest anywhere in a range.** Strings pull with the same force near or far. Hang
+the median rod from strings at 1, 3, 9 and 11: anywhere between 3 and 9, two strings pull each way,
+so the rod can stop anywhere in that range. The median of an _even_ number of observations is not
+unique, and neither is the LAD line in general; the convention of averaging the middle two is our
+choice, not the strings'. Springs don't do this, because their pull always grows as the rod moves
+away. The exception is when the data can't pin the rod down: if every point has the same $x$, the
+regression rod can turn freely about the mean. That is the physical picture of collinearity, a
+model that the data cannot identify.
+
+**The motion shows how, but not everything in it is data.** Watching the system settle adds a lot
+to understanding a fit: which points pull hardest, how the intercept and slope find their places,
+which cities in the MDS map fight each other. But some of what you see comes from choices made in
+the simulation, not from the data: the masses, the damping, and the size of a time step. The
+speed of the motion, and how much the rod overshoots and wobbles, are of this kind, so don't read
+too much into them. IPF is the best case. There every frame is a step of the algorithm itself, so
+we get to watch how IPF actually works: one margin at a time, and the energy going down at every
+step.
+
+**Physics gives the estimate, not its uncertainty.** This is the most important point, and it is
+where the analogy bends rather than breaks. A physical system knows only the data in front of it.
+It doesn't know these are a sample, or how a new sample would differ, so a rest position by itself
+says nothing about how much to trust it.
+
+But the shape of the energy around the rest position says a lot. Try pushing the regression rod
+away from where it rests. To slide it up or down, you work against all $n$ springs at once. To turn
+it, you work against springs whose pull is multiplied by their lever arms, so the resistance to
+turning is $\sum (x_i - \bar{x})^2$. Those two stiffnesses are exactly what appear in the
+denominators of the variances,
+
+$$
+\text{Var}(\bar{y}) = \frac{\sigma^2}{n} , \qquad
+\text{Var}(\hat{b}) = \frac{\sigma^2}{\sum (x_i - \bar{x})^2} .
+$$
+
+A rod held by many springs, spread far apart in $x$, is hard to move: a precise estimate. A rod
+held by a few springs bunched together is easy to turn: a slope we can't pin down. In general, the
+stiffness of the system at rest is the curvature of the energy, and for a likelihood that curvature
+is the Fisher information, the inverse of the variance. That holds for the gas model as well:
+the deeper and steeper the energy well around the fitted partitions, the more precise the fit.
+
+The other ingredient, $\sigma^2$, is in the picture too. It is how stretched the springs still are
+at rest: the energy left over, $\sum e_i^2$, divided by the residual degrees of freedom. Counts have no
+separate $\sigma^2$, because the variance of a count is fixed by its mean; there, the $G^2$ left in
+the partitions measures how badly the model fits instead.
+
+What physics does not give is the step from there to a confidence interval or a $p$-value. That
+$G^2$ has a $\chi^2$ distribution, how many degrees of freedom it has, why we divide by $n - p$
+and not $n$: these come from probability, from thinking about the samples we didn't get. Springs and
+gas can show you how hard the data hold an estimate in place. They can't tell you how surprised to
+be.
+
+**Unless you're a Bayesian.** Knowing only the data in front of it is no handicap to a
+Bayesian, who conditions on the data at hand, not on samples we didn't get.
+A Bayesian would add two things, and only the second is new. The first is the **prior**, which we
+have already met as one more spring pulling the estimate toward what you believed before seeing
+the data. With it, the energy becomes, up to scale, minus the log of the posterior, and the rest
+position is the most probable value, the posterior mode. But it is still just a point.
+
+The second is **heat**. A real system at temperature $T$ doesn't sit still at its rest
+position; it jiggles, and it visits each position with probability proportional to
+$\exp(-E/T)$. Make each spring's stiffness $1/\sigma^2$, so that the energy is exactly minus the
+log posterior, and set $T = 1$. Then the jiggling _is_ the posterior distribution. A stiffly
+held rod barely trembles; a loosely held one wanders. With no prior spring, its height at
+$\bar{x}$ wanders with variance $\sigma^2/n$ and its slope with variance
+$\sigma^2/\sum (x_i - \bar{x})^2$, the same formulas as above, now read as uncertainty about the
+estimate given the data. Add the prior spring and the rod both moves toward the prior and
+trembles less.
+
+This is not just a metaphor. Hamiltonian Monte Carlo [@Neal:2011], the engine inside Stan,
+computes a posterior by simulating essentially this: a rod with momentum, given random kicks. The
+price is the Bayesian one: you have to accept $\exp(-E)$ as a degree of belief, and you have to
+know the temperature, which here means knowing $\sigma$, or giving it a prior spring of its own.
+But then the springs can tell you how sure to be.
+
+<!--
+## What's next
+ Doesn't belong in the blog, but rather in notes about how to turn this into a submission for
+ JDSSV
+-->
+
+<!-- Notes: a JDSSV article (online, so animations work); an IRLS animation; teaching uses.
+     Ask readers for other statistical ideas with a physical model. -->
+
+::: {.callout-note icon=false}
+## To cite this article
+
+Friendly, M. (2026, December). Springs, Strings and Gas: Physical models for statistical ideas.
+*Michael Friendly's blog*. <https://friendly.github.io/blog/posts/2026-12-physical-models/>
+
+```bibtex
+@Misc{Friendly:2026:PhysModels,
+  author       = {Friendly, Michael},
+  title        = {Springs, Strings and Gas: Physical models for statistical ideas},
+  year         = {2026},
+  month        = dec,
+  howpublished = {Blog post},
+  url          = {https://friendly.github.io/blog/posts/2026-12-physical-models/},
+}
+```
+:::
+
+## References {.unnumbered}
+
+::: {#refs}
+:::
+
+<!-- references.bib: entries copied from vita.bib, graphics.bib and ggsprings
+     vignettes/references.bib (2026-12-06). Add new ones from the canonical files. -->
